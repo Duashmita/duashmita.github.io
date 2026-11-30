@@ -42,24 +42,15 @@ const Hero = () => (
           </h1>
 
           <div className="space-y-4 mb-8">
-            <p className="text-sm md:text-base text-primary-foreground/75 font-mono italic leading-relaxed">
-              a nerd of creating and studying interactive beautiful environments utilising ai/ml.
-              i'm a computer science student at uc santa cruz who lives somewhere between game design,
-              ai/ml research, and creative tech. i like building things that{" "}
-              <span style={{ color: "hsl(var(--accent))" }}>feel alive</span>
-              {" "}— llm-powered worlds, npcs with actual personalities, level generators
-              that argue back, and small interactive experiments that blur the line
-              between systems and stories.
+            <p className="text-base md:text-lg text-primary-foreground/85 leading-relaxed">
+              cs student at uc santa cruz researching how world models{" "}
+              <span style={{ color: "hsl(var(--accent))" }}>remember</span>, and building
+              game worlds that feel alive.
             </p>
-            <p className="text-sm md:text-base text-primary-foreground/55 font-mono leading-relaxed">
-              most of my work sits at the intersection of{" "}
-              <span style={{ color: "hsl(var(--accent))" }}>play</span>,{" "}
-              <span style={{ color: "hsl(var(--accent))" }}>cognition</span>, and{" "}
+            <p className="text-xs md:text-sm text-primary-foreground/55 font-mono tracking-wide">
+              <span style={{ color: "hsl(var(--accent))" }}>play</span> ·{" "}
+              <span style={{ color: "hsl(var(--accent))" }}>cognition</span> ·{" "}
               <span style={{ color: "hsl(var(--accent))" }}>machine reasoning</span>
-              {" "}— currently researching procedural level generation, episodic memory for
-              agents, and personality-parameterized npcs. when i'm not debugging a prompt
-              at 2am, i'm probably sketching levels, writing about education, or making
-              something tiny and weird.
             </p>
           </div>
 

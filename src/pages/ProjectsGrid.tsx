@@ -16,6 +16,12 @@ import pysignsMethod from "@/assets/pysigns-method.png";
 import pysignsAccuracy from "@/assets/pysigns-accuracy.png";
 import pysignsIntro from "@/assets/pysigns-intro.png";
 import slugquestThumbnail from "@/assets/slugquest-thumbnail.jpg";
+import mg3Mirror from "@/assets/mg3/mirror-pair.png";
+import mg3Curves from "@/assets/mg3/separation-curves.png";
+import mg3Forest from "@/assets/mg3/ablation-forest.png";
+import engramOcean from "@/assets/engram/engram-1.png";
+import engramSystem from "@/assets/engram/engram-4.png";
+import engramSession from "@/assets/engram/engram-2.png";
 
 interface ProjectData {
   title: string;
@@ -33,6 +39,72 @@ interface ProjectData {
 }
 
 const projectsData: ProjectData[] = [
+  {
+    title: "What Does a World Model Remember?",
+    description: "Inference-time ablation of Matrix-Game 3.0's memory stack, scored with a mirror test of long-horizon spatial consistency",
+    bulletPoints: [
+      "Switched off each memory mechanism (retrieved bank, pinned sink latent, Plücker camera conditioning) at inference with frozen weights",
+      "Scored consistency with a palindromic mirror test (walk out, turn around, walk home) under paired seeds and cluster-bootstrap CIs",
+      "Removing the bank costs +0.067 LPIPS, but random slots recover 83% of its value and the pinned sink alone 57%",
+      "Eight frustum retrieval slots beat the shipped five; corrupted memory registration is 2.5× worse than missing geometry",
+      "Spotlight talk at the NeurIPS 2026 Continual World Models workshop; poster at IAEval",
+    ],
+    tags: ["World Models", "Video Generation", "Evaluation"],
+    techStack: ["Python", "PyTorch", "Matrix-Game 3.0", "LPIPS"],
+    contributors: ["Ashmita Dua"],
+    date: "2026",
+    images: [mg3Mirror, mg3Curves, mg3Forest],
+    link: "#",
+    github: "#",
+  },
+  {
+    title: "Engram × Pewter Sandbox",
+    description: "Engram agents living as villagers in a Phaser game, with a Prolog contradiction check, fully local via Ollama",
+    bulletPoints: [
+      "Engram's personality-parameterized memory agents live as villagers in a Phaser game",
+      "Prolog contradiction check keeps each villager's memories consistent across conversations",
+      "Runs fully locally through Ollama, with no cloud LLM calls",
+    ],
+    tags: ["Game AI", "NeuroSymbolic AI", "LLMs"],
+    techStack: ["Phaser", "SWI-Prolog", "Ollama"],
+    contributors: ["Ashmita Dua"],
+    date: "2026",
+    images: [engramSession, engramSystem],
+    link: "#",
+    github: "#",
+  },
+  {
+    title: "SAM Spatial Staging",
+    description: "SIGGRAPH '26 World Labs Hackathon: natural-language instructions to 3D scene edits",
+    bulletPoints: [
+      "Turned LLM instructions into 3D edits via spatial relations and a transform resolver",
+      "Qwen 2.5-VL validates each placement by looking at rendered views",
+    ],
+    tags: ["3D", "VLMs", "Hackathon"],
+    techStack: ["Python", "Qwen 2.5-VL", "LLMs"],
+    contributors: ["Ashmita Dua"],
+    association: "SIGGRAPH '26 World Labs Hackathon",
+    date: "2026",
+    images: [],
+    link: "#",
+    github: "#",
+  },
+  {
+    title: "TouchingSpace",
+    description: "Audio-haptic and tactile maps for blind and low-vision readers",
+    bulletPoints: [
+      "Co-authored two arXiv papers: an audio-haptic map, and a braille / place-semantic annotation tool for tactile maps",
+      "Lead the ten-student Touching Space × SCAI team turning the research prototype into a product",
+    ],
+    tags: ["Accessibility", "HCI", "Haptics"],
+    techStack: ["Haptics", "Audio", "Accessibility"],
+    contributors: ["L. Liu", "Y. Wang", "J. Qu", "Ashmita Dua", "D. T. Lee", "L. H. Gilpin"],
+    association: "AI Explainability & Accountability Lab",
+    date: "2026",
+    images: [],
+    link: "https://arxiv.org/abs/2609.36404",
+    github: "#",
+  },
   {
     title: "PySigns - ASL Decoder",
     description: "CNN-based system for real-time American Sign Language recognition using live video",
@@ -79,7 +151,7 @@ const projectsData: ProjectData[] = [
       "Iterated the system prompt + interaction flow to enforce 'action-first' behavior and structured tool use",
       "Implemented a lightweight conversation-state guardrail to limit repeated follow-up questions",
       "Benchmarked over 30 test prompts: loop-rate reduced from 78.7% to 46.3%",
-      "Significantly improved the agent's reliability and user experience"
+      "Received the Dean's Award, Baskin School of Engineering"
     ],
     tags: ["Prompt Engineering", "LLMs", "Prompt Flow"],
     techStack: ["Python", "LangChain", "OpenAI API", "Prompt Flow"],
@@ -98,15 +170,15 @@ const projectsData: ProjectData[] = [
       "Parameterized OCEAN (Big Five) personality traits with Prolog-based memory encoding rules",
       "Enabled NPCs to form structurally different memories from identical experiences",
       "Produced trait-consistent cognitive diversity without hand-scripting",
-      "Under review at FDG '26",
+      "Published at FDG 2026, Copenhagen",
     ],
     tags: ["NeuroSymbolic AI", "LLMs", "Game AI", "Prolog"],
     techStack: ["Python", "SWI-Prolog", "LLMs", "Unity"],
-    contributors: ["Ashmita Dua", "Devesh Kriplani"],
+    contributors: ["Ashmita Dua", "Devesh Kriplani", "K. Devgan"],
     association: "AI Explainability & Accountability Lab",
     date: "Apr 2025 - Present",
-    images: ["https://images.unsplash.com/photo-1518709268805-4e9042af2176?w=800&h=500&fit=crop"],
-    link: "https://bit.ly/engramPersonalityNPC",
+    images: [engramOcean, engramSystem, engramSession],
+    link: "https://duashmita.github.io/engram",
     github: "#",
   },
   {
@@ -190,6 +262,14 @@ const ImageCarousel = ({ images, alt }: { images: string[]; alt: string }) => {
 
     return () => clearInterval(interval);
   }, [images.length]);
+
+  if (images.length === 0) {
+    return (
+      <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-primary/15 via-muted to-accent/20">
+        <span className="font-display text-2xl font-semibold text-foreground/70 px-6 text-center">{alt}</span>
+      </div>
+    );
+  }
 
   return (
     <div className="relative w-full h-full">
@@ -368,13 +448,14 @@ const ProjectsGrid = () => {
       <Navbar />
       <main className="pt-24 px-4 pb-16">
         <div className="container mx-auto max-w-7xl">
-          <h1 className="text-4xl md:text-5xl font-bold text-foreground mb-12">projects</h1>
+          <p className="eyebrow mb-2">everything</p>
+          <h1 className="text-foreground mb-12">projects</h1>
           
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {projectsData.map((project, index) => (
               <div
                 key={index}
-                className="group bg-card border border-border rounded-lg overflow-hidden hover:border-primary transition-all duration-300 cursor-pointer"
+                className="group glass-card card-hover rounded-xl overflow-hidden cursor-pointer"
                 onClick={() => setSelectedProject(project)}
               >
                 <div className="aspect-video overflow-hidden bg-muted">

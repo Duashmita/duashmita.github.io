@@ -7,15 +7,18 @@ const BlogPreview = () => {
   const posts = blogPosts.slice(0, 2);
 
   return (
-    <section id="blog-preview" className="py-16 px-4">
-      <div className="container mx-auto max-w-6xl">
-        <h2 className="text-3xl md:text-4xl font-bold text-primary mb-8">blog / notes</h2>
+    <section id="blog-preview" className="py-20 px-4">
+      <div className="container mx-auto max-w-6xl px-0">
+        <div className="mb-10 scroll-reveal">
+          <p className="eyebrow mb-2">writing</p>
+          <h2 className="text-foreground">blog / notes</h2>
+        </div>
         <div className="grid md:grid-cols-2 gap-6">
           {posts.map((post, i) => (
             <Link
               key={post.slug}
               to={`/blog/${post.slug}`}
-              className={`glass-card rounded-2xl p-6 md:p-7 transition-all hover:-translate-y-2 hover:shadow-lg group block scroll-reveal reveal-delay-${i + 1}`}
+              className={`glass-card card-hover rounded-xl p-6 md:p-7 group block scroll-reveal reveal-delay-${i + 1}`}
             >
               <div className="flex items-center gap-2 mb-3 text-primary">
                 <BookOpen className="h-4 w-4" />

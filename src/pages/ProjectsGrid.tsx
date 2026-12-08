@@ -54,7 +54,7 @@ const projectsData: ProjectData[] = [
     contributors: ["Ashmita Dua"],
     date: "2026",
     images: [mg3Mirror, mg3Curves, mg3Forest],
-    link: "#",
+    link: "https://duashmita.github.io/world-model-memory/",
     github: "#",
   },
   {

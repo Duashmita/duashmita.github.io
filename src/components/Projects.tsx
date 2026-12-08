@@ -42,6 +42,7 @@ const projects: Project[] = [
     skills: "PyTorch + Video World Models + Ablation Studies",
     date: "2026 · Sole author",
     badge: "NeurIPS 2026 CWM Workshop · Spotlight",
+    liveUrl: "https://duashmita.github.io/world-model-memory/",
     sections: [
       {
         image: mg3Mirror,

@@ -1,0 +1,989 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How and What Does a World Model Remember? | Ashmita Dua</title>
+<meta name="description" content="A visual explainer: switching off Matrix-Game 3.0's memory piece by piece shows it mostly remembers its last sixteen frames, and a postcard of home.">
+<meta property="og:title" content="How and What Does a World Model Remember?">
+<meta property="og:description" content="Mostly the last sixteen frames, and a postcard of home. Ashmita Dua, NeurIPS 2026 Continual World Models workshop.">
+<meta property="og:image" content="https://duashmita.github.io/world-model-memory/media/teaser.webp">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect x='1' y='4' width='3' height='8' rx='1' fill='%23d4891c'/%3E%3Crect x='5' y='4' width='3' height='8' rx='1' fill='%232f5bd3'/%3E%3Crect x='9' y='4' width='3' height='8' rx='1' fill='%232f5bd3'/%3E%3Crect x='13' y='4' width='2' height='8' rx='1' fill='%2314213d'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    color-scheme: light;
+    --bg: #f4f6f9;
+    --surface: #ffffff;
+    --ink: #14213d;
+    --ink-2: #4a5570;
+    --ink-3: #6b7590;
+    --rule: #dde2ea;
+    --blue: #2f5bd3;
+    --blue-soft: #dfe7fa;
+    --amber: #d4891c;
+    --rose: #c23a62;
+    --recent: #3b4766;
+    --muted-mark: #b8c1d1;
+    --shade: #e9edf3;
+    --serif: "Newsreader", Georgia, serif;
+    --sans: "IBM Plex Sans", system-ui, sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      color-scheme: dark;
+      --bg: #0c1322;
+      --surface: #101828;
+      --ink: #e8ecf4;
+      --ink-2: #a3aec4;
+      --ink-3: #8390a9;
+      --rule: #243049;
+      --blue: #5f86ec;
+      --blue-soft: #1b2a4d;
+      --amber: #cc8e26;
+      --rose: #e2577f;
+      --recent: #8592ad;
+      --muted-mark: #3d4a66;
+      --shade: #16203a;
+    }
+  }
+
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font: 400 17px/1.6 var(--sans);
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: inherit; }
+  :focus-visible { outline: 2px solid var(--blue); outline-offset: 3px; border-radius: 4px; }
+  .num { font-variant-numeric: tabular-nums; }
+
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
+  .prose { max-width: 60ch; color: var(--ink-2); }
+
+  /* top bar */
+  .top { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 22px 0; }
+  .top .home { font-weight: 500; text-decoration: none; }
+  .top .home:hover { color: var(--blue); }
+  .top nav { display: flex; gap: 20px; font-size: 15px; }
+  .top nav a { text-decoration: none; color: var(--ink-2); }
+  .top nav a:hover { color: var(--ink); }
+
+  /* hero */
+  .hero { padding: 56px 0 40px; }
+  h1 {
+    font-family: var(--serif);
+    font-weight: 500;
+    font-size: clamp(2.6rem, 6.4vw, 5.4rem);
+    line-height: 1.0;
+    letter-spacing: -0.015em;
+    margin: 0 0 22px;
+    max-width: 13ch;
+    text-wrap: balance;
+  }
+  .answer {
+    font-family: var(--serif);
+    font-style: italic;
+    font-size: clamp(1.3rem, 2.4vw, 1.75rem);
+    line-height: 1.3;
+    margin: 0 0 22px;
+    color: var(--ink-2);
+    max-width: 34ch;
+  }
+  .byline { margin: 0 0 28px; color: var(--ink-3); font-size: 15px; }
+  .actions { display: flex; flex-wrap: wrap; gap: 12px; }
+  .btn {
+    display: inline-flex; align-items: center; gap: 8px;
+    font: 500 15px/1 var(--sans);
+    padding: 12px 18px;
+    border-radius: 10px;
+    border: 1px solid var(--rule);
+    background: var(--surface);
+    color: var(--ink);
+    text-decoration: none;
+    cursor: pointer;
+  }
+  .btn:hover { border-color: var(--ink-3); }
+  .btn.primary { background: var(--blue); border-color: var(--blue); color: #fff; }
+  .btn.primary:hover { filter: brightness(1.08); }
+  .btn svg { width: 16px; height: 16px; }
+
+  /* teaser */
+  .teaser { margin: 48px 0 0; }
+  .media { position: relative; border-radius: 14px; overflow: hidden; background: #0a0f1a; }
+  .media video { display: block; width: 100%; height: auto; }
+  .phasebar { position: relative; display: flex; gap: 3px; margin-top: 12px; }
+  .phase {
+    flex: var(--w) 1 0;
+    min-width: 0;
+    appearance: none; border: 0; cursor: pointer;
+    background: none; padding: 10px 0 0; text-align: left;
+    font: 400 13px/1.3 var(--sans); color: var(--ink-3);
+    border-top: 3px solid var(--rule);
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .phase.on { color: var(--ink); border-top-color: var(--ink); }
+  .phase.home.on { border-top-color: var(--blue); }
+  .playhead { position: absolute; top: -4px; width: 2px; height: 11px; background: var(--blue); border-radius: 2px; pointer-events: none; }
+  .teaser-foot { display: flex; justify-content: space-between; gap: 16px; align-items: baseline; margin-top: 14px; }
+  .caption { color: var(--ink-3); font-size: 15px; margin: 0; max-width: 70ch; }
+  .linkbtn { appearance: none; background: none; border: 0; color: var(--ink-2); font: 500 14px var(--sans); cursor: pointer; padding: 4px 0; text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--rule); white-space: nowrap; }
+  .linkbtn:hover { color: var(--ink); text-decoration-color: currentColor; }
+
+  /* sections */
+  section.block { padding: 96px 0; border-top: 1px solid var(--rule); }
+  h2 {
+    font-family: var(--serif);
+    font-weight: 500;
+    font-size: clamp(1.9rem, 3.6vw, 2.7rem);
+    line-height: 1.1;
+    letter-spacing: -0.01em;
+    margin: 0 0 14px;
+  }
+  h3 { font-family: var(--serif); font-weight: 500; font-size: 1.45rem; line-height: 1.2; margin: 0 0 8px; }
+  .lead { margin: 0 0 36px; }
+
+  /* memory strip */
+  .strip-wrap { background: var(--surface); border: 1px solid var(--rule); border-radius: 16px; padding: 28px 24px 18px; }
+  .strip { width: 100%; height: auto; display: block; overflow: visible; }
+  .strip text { font-family: var(--sans); }
+  .keys { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; margin-top: 22px; }
+  .key { font-size: 14px; color: var(--ink-2); line-height: 1.45; }
+  .key b { display: block; color: var(--ink); font-weight: 500; margin-bottom: 2px; }
+  .key i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px; vertical-align: 0; }
+
+  /* watch */
+  .watch { display: grid; gap: 18px; }
+  .seg { display: inline-flex; background: var(--surface); border: 1px solid var(--rule); border-radius: 12px; padding: 4px; gap: 4px; flex-wrap: wrap; }
+  .seg button {
+    appearance: none; border: 0; background: none; cursor: pointer;
+    font: 500 14px/1 var(--sans); color: var(--ink-2);
+    padding: 10px 14px; border-radius: 9px;
+  }
+  .seg button[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
+  .controls { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+  .watch-main { display: grid; grid-template-columns: minmax(0, 640px) minmax(0, 1fr); gap: 36px; align-items: start; }
+  .ages-title { margin: 2px 0 10px; font-size: 14px; color: var(--ink-2); }
+  .ages svg { width: 100%; height: auto; display: block; overflow: visible; }
+  .ages svg text { font-family: var(--sans); }
+  .timeline { width: 100%; height: auto; display: block; touch-action: none; cursor: pointer; }
+  .timeline text { font-family: var(--sans); }
+  .legend { display: flex; flex-wrap: wrap; gap: 18px; font-size: 14px; color: var(--ink-2); }
+  .legend span { display: inline-flex; align-items: center; gap: 7px; }
+  .sw { width: 12px; height: 12px; border-radius: 3px; display: inline-block; }
+  .sw.line { height: 3px; border-radius: 2px; width: 18px; }
+
+  /* mirror */
+  .mirror-grid { display: grid; grid-template-columns: 1fr; gap: 14px; }
+  .arcs { width: 100%; height: auto; display: block; touch-action: none; cursor: ew-resize; }
+  .arcs text { font-family: var(--sans); }
+  .readout { display: flex; flex-wrap: wrap; gap: 8px 22px; align-items: baseline; font-size: 15px; color: var(--ink-2); }
+  .readout strong { font-weight: 500; color: var(--ink); }
+  .readout .flag { color: var(--ink-3); }
+  input[type=range] { width: 100%; accent-color: var(--blue); }
+  .pairs { display: grid; gap: 14px; margin-top: 8px; }
+  .pairrow { display: grid; grid-template-columns: 150px 1fr; gap: 16px; align-items: center; }
+  .pairrow .who { font-size: 14px; color: var(--ink-2); line-height: 1.35; }
+  .pairrow .who b { display: block; color: var(--ink); font-weight: 500; }
+  .pairrow .media { border-radius: 10px; }
+  .pairrow .halves { position: absolute; inset: auto 0 0 0; display: flex; justify-content: space-between; padding: 22px 10px 7px; font-size: 12px; color: #fff; background: linear-gradient(transparent, rgba(8, 12, 24, .62)); pointer-events: none; }
+
+  /* console */
+  .console { display: grid; grid-template-columns: minmax(0, 1fr); gap: 22px; }
+  .console .strip-wrap { padding: 22px 20px 14px; }
+  /* keep the context diagram in view while scrolling the list of changes */
+  @media (min-width: 861px) { .console .strip-wrap { position: sticky; top: 12px; z-index: 2; } }
+  .now-desc { min-height: 3.2em; margin: 14px 0 0; font-size: 15px; color: var(--ink-2); }
+  .now-desc b { color: var(--ink); font-weight: 500; }
+  .forest { background: var(--surface); border: 1px solid var(--rule); border-radius: 16px; padding: 18px 20px 14px; }
+  .fgroup + .fgroup { margin-top: 18px; }
+  .fgroup h4 { margin: 0 0 6px; font: 500 14px/1.3 var(--sans); color: var(--ink-2); }
+  .frow {
+    appearance: none; border: 0; background: none; width: 100%;
+    display: grid; grid-template-columns: minmax(150px, 230px) minmax(0, 1fr) 66px; gap: 14px; align-items: center;
+    padding: 5px 8px; border-radius: 8px; cursor: pointer; text-align: left;
+    font: 400 14px/1.3 var(--sans); color: var(--ink-2);
+  }
+  .frow:hover { background: var(--shade); }
+  .frow[aria-pressed="true"] { background: var(--blue-soft); color: var(--ink); }
+  .frow .val { text-align: right; font-variant-numeric: tabular-nums; }
+  .plot { position: relative; height: 22px; }
+  .plot::before { content: ""; position: absolute; left: var(--zero); top: -6px; bottom: -6px; width: 1px; background: var(--ink-3); opacity: .6; }
+  .plot .ci { position: absolute; top: 10px; height: 2px; background: var(--muted-mark); border-radius: 2px; }
+  .plot .dot { position: absolute; top: 5px; width: 12px; height: 12px; margin-left: -6px; border-radius: 50%; background: var(--muted-mark); box-shadow: 0 0 0 2px var(--surface); }
+  .frow[aria-pressed="true"] .ci, .frow:hover .ci { background: var(--blue); }
+  .frow[aria-pressed="true"] .dot, .frow:hover .dot { background: var(--blue); }
+  .frow.ood .dot { background: var(--surface); border: 2px solid var(--muted-mark); }
+  .frow.ood[aria-pressed="true"] .dot, .frow.ood:hover .dot { border-color: var(--blue); background: var(--surface); }
+  .axis { display: grid; grid-template-columns: minmax(150px, 230px) minmax(0, 1fr) 66px; gap: 14px; padding: 4px 8px 0; }
+  .ticks { position: relative; height: 34px; font-size: 12px; color: var(--ink-3); border-top: 1px solid var(--rule); }
+  .ticks span { position: absolute; top: 6px; transform: translateX(-50%); font-variant-numeric: tabular-nums; }
+  .ticks .zl { top: 20px; color: var(--ink-2); white-space: nowrap; }
+  .axis-note { font-size: 13px; color: var(--ink-3); margin: 10px 0 0; }
+
+  /* findings */
+  .findings { display: grid; grid-template-columns: 1fr 1fr; gap: 0; border-top: 1px solid var(--rule); }
+  .finding { padding: 40px 36px 44px 0; border-bottom: 1px solid var(--rule); }
+  .finding:nth-child(2n) { padding: 40px 0 44px 36px; border-left: 1px solid var(--rule); }
+  .finding p { color: var(--ink-2); margin: 0 0 22px; max-width: 46ch; font-size: 16px; }
+  .finding svg { width: 100%; height: auto; display: block; overflow: visible; }
+  .finding svg text { font-family: var(--sans); }
+  .meter { position: relative; margin: 54px 6px 58px; height: 10px; border-radius: 5px; background: linear-gradient(90deg, var(--rose), var(--muted-mark) 50%, var(--blue)); }
+  .meter .end { position: absolute; top: 18px; font-size: 13px; color: var(--ink-3); white-space: nowrap; }
+  .meter .end.l { left: 0; }
+  .meter .end.r { right: 0; text-align: right; }
+  .pin { position: absolute; top: -6px; width: 0; transition: left .45s cubic-bezier(.2,.8,.2,1), opacity .3s; }
+  .pin::before { content: ""; position: absolute; left: -7px; top: 0; width: 14px; height: 22px; border-radius: 7px; background: var(--surface); border: 2px solid var(--ink); }
+  .pin.sink::before { border-color: var(--amber); }
+  .pin label { position: absolute; left: 0; transform: translateX(-50%); white-space: nowrap; font-size: 13px; color: var(--ink); text-align: center; line-height: 1.25; }
+  .pin.up label { bottom: 30px; }
+  .pin.down label { top: 30px; }
+  .pin label b { display: block; font-weight: 600; font-variant-numeric: tabular-nums; }
+  @media (prefers-reduced-motion: reduce) { .pin { transition: none; } }
+
+  .chart-tip {
+    position: absolute; pointer-events: none; z-index: 5;
+    background: var(--ink); color: var(--bg);
+    font: 400 13px/1.45 var(--sans); padding: 8px 10px; border-radius: 8px;
+    white-space: nowrap; transform: translate(-50%, calc(-100% - 12px)); opacity: 0; transition: opacity .12s;
+  }
+  .chart-tip.on { opacity: 1; }
+  .chart-tip i { display: inline-block; width: 9px; height: 9px; border-radius: 2px; margin-right: 6px; }
+  .rel { position: relative; }
+
+  details.numbers { margin-top: 36px; font-size: 15px; color: var(--ink-2); }
+  details.numbers summary { cursor: pointer; color: var(--ink); font-weight: 500; }
+  table { border-collapse: collapse; width: 100%; margin-top: 14px; font-size: 14px; font-variant-numeric: tabular-nums; }
+  th, td { text-align: left; padding: 7px 10px 7px 0; border-bottom: 1px solid var(--rule); }
+  th { font-weight: 500; color: var(--ink); }
+
+  /* cite */
+  .cite { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 40px; align-items: start; }
+  .paper-thumb { display: block; border-radius: 6px; overflow: hidden; border: 1px solid var(--rule); box-shadow: 0 12px 32px -18px rgba(20, 33, 61, .45); transition: transform .25s ease; }
+  .paper-thumb:hover { transform: translateY(-3px); }
+  .paper-thumb img { display: block; width: 100%; height: auto; }
+  .cite h3 { font-size: 1.7rem; }
+  .cite .meta { color: var(--ink-3); margin: 0 0 22px; font-size: 15px; }
+  pre.bib {
+    background: var(--surface); border: 1px solid var(--rule); border-radius: 12px;
+    padding: 16px 18px; margin: 24px 0 0; overflow-x: auto;
+    font: 13.5px/1.55 ui-monospace, "SF Mono", Menlo, monospace; color: var(--ink-2);
+  }
+  footer { padding: 40px 0 64px; color: var(--ink-3); font-size: 14px; display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; border-top: 1px solid var(--rule); }
+  footer a { color: var(--ink-2); }
+
+  @media (max-width: 860px) {
+    .keys { grid-template-columns: 1fr 1fr; }
+    .watch-main { grid-template-columns: 1fr; gap: 20px; }
+    .findings { grid-template-columns: 1fr; }
+    .finding, .finding:nth-child(2n) { padding: 36px 0 40px; border-left: 0; }
+    .cite { grid-template-columns: minmax(0, 1fr); }
+    .paper-thumb { max-width: 200px; }
+  }
+  @media (max-width: 600px) {
+    body { font-size: 16px; }
+    section.block { padding: 72px 0; }
+    .top nav { gap: 14px; }
+    .pairrow { grid-template-columns: 1fr; gap: 6px; }
+    .frow, .axis { grid-template-columns: minmax(0, 1fr) 54px; }
+    .frow .name { grid-column: 1 / -1; }
+    .frow .plot { grid-column: 1; }
+    .axis .sp1 { display: none; }
+    .axis .ticks { grid-column: 1; }
+    .phase { font-size: 11px; }
+    /* meter labels wrap to two lines so neighbouring pins don't collide */
+    .meter { margin: 92px 6px 112px; }
+    .pin label { white-space: normal; width: 84px; }
+    .meter .end { top: 88px; }   /* below the lower pin labels */
+    /* the findings charts are drawn at 460 units wide; enlarge their text once scaled down */
+    .finding svg text { font-size: 16px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <a class="home" href="/">Ashmita Dua</a>
+    <nav aria-label="Paper">
+      <a href="Dua_2026_What_Does_a_World_Model_Remember.pdf">Paper</a>
+      <a href="#cite">Cite</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero">
+      <h1>How and what does a world model remember?</h1>
+      <p class="answer">Mostly the last sixteen frames, and a postcard of home.</p>
+      <p class="byline">Ashmita Dua, UC Santa Cruz. Spotlight talk at the NeurIPS 2026 workshop on Continual World Models.</p>
+      <div class="actions">
+        <a class="btn primary" href="Dua_2026_What_Does_a_World_Model_Remember.pdf">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M4 1.8h5.2L12.5 5v9.2H4z"/><path d="M9 1.8V5h3.5"/></svg>
+          Read the paper
+        </a>
+        <a class="btn" href="#cite">Cite</a>
+      </div>
+
+      <figure class="teaser">
+        <div class="media">
+          <video id="teaser" muted playsinline loop preload="auto" poster="media/teaser.webp" aria-label="Side by side: the model as released on the left, long-term memory switched off on the right, walking out and back through a snowy village">
+            <source src="media/teaser.mp4" type="video/mp4">
+          </video>
+        </div>
+        <div class="phasebar" id="phasebar" aria-label="Jump to part of the walk"></div>
+        <div class="teaser-foot">
+          <p class="caption">Same scene, same seed, same keys. Left: Matrix-Game 3.0 as released. Right: its long-term memory switched off. Watch the walk home.</p>
+          <button class="linkbtn" id="teaserToggle" type="button">Pause</button>
+        </div>
+      </figure>
+    </section>
+
+    <section class="block" id="stack">
+      <h2>Where its memory lives</h2>
+      <p class="prose lead">Every 40 frames the model rebuilds its whole context from scratch. Anything older than 16 frames survives only if it gets pulled back in.</p>
+      <div class="strip-wrap">
+        <svg class="strip" id="stackStrip" role="img" aria-label="The model's context: one pinned first view, four retrieved memories, the last sixteen frames, and ten latents being turned into the next forty frames"></svg>
+        <div class="keys">
+          <div class="key"><b><i style="background:var(--amber)"></i>First view</b>Pinned. It never leaves.</div>
+          <div class="key"><b><i style="background:var(--blue)"></i>Retrieved memories</b>Old moments whose camera view overlaps the current one.</div>
+          <div class="key"><b><i style="background:var(--recent)"></i>Last 16 frames</b>Carried forward every step.</div>
+          <div class="key"><b><i style="border:1.5px solid var(--ink-3)"></i>Next 40 frames</b>Being drawn now. The bar above each block is its camera position.</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="block" id="watch">
+      <h2>Watch it remember</h2>
+      <p class="prose lead">The camera walks forward for 19 seconds, then backs up the same path. The arcs show which earlier moments the model is holding at each instant.</p>
+      <div class="watch">
+        <div class="controls">
+          <div class="seg" role="group" aria-label="Memory setting">
+            <button type="button" data-c="C0" aria-pressed="true">5 memories (released)</button>
+            <button type="button" data-c="C11">8 memories</button>
+            <button type="button" data-c="C1">No long-term memory</button>
+          </div>
+          <button class="btn" id="watchPlay" type="button">Play</button>
+        </div>
+        <div class="watch-main">
+          <div class="media">
+            <video id="walk" muted playsinline preload="metadata" poster="media/walk-C0.webp" aria-label="First-person walk down a corridor and back">
+              <source src="media/walk-C0.mp4" type="video/mp4">
+            </video>
+          </div>
+          <div class="ages">
+            <p class="ages-title">How far back it is looking, right now</p>
+            <svg id="ages" viewBox="0 0 320 300" role="img" aria-label="For the frame on screen: how many seconds ago each remembered moment happened"></svg>
+          </div>
+        </div>
+        <svg class="timeline" id="timeline" viewBox="0 0 1000 170" role="img" aria-label="Timeline of every frame generated so far, with arcs from the current moment back to the moments held in memory. Click or drag to scrub."></svg>
+        <div class="legend">
+          <span><i class="sw line" style="background:var(--amber)"></i>First view</span>
+          <span><i class="sw line" style="background:var(--blue)"></i>Retrieved memory</span>
+          <span><i class="sw" style="background:var(--recent)"></i>Last 16 frames</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="block" id="mirror">
+      <h2>The mirror test</h2>
+      <p class="prose lead">Walk out, turn around, walk home. Every step out is paired with the step back that stands in the same spot. A model that remembers draws the same picture twice.</p>
+      <div class="mirror-grid">
+        <svg class="arcs" id="arcs" viewBox="0 0 1000 300" role="img" aria-label="Each arc joins a frame on the way out to its partner on the way back. Drag to pick a pair."></svg>
+        <input type="range" id="pairRange" min="0" max="78" value="20" aria-label="Pick a mirror pair">
+        <div class="readout" id="readout" aria-live="polite"></div>
+        <div class="pairs">
+          <div class="pairrow">
+            <div class="who"><b>As released</b>Out, then back</div>
+            <div class="media"><video id="pairA" muted playsinline preload="auto" poster="media/pair-C0.webp"><source src="media/pair-C0.mp4" type="video/mp4"></video><div class="halves"><span>On the way out</span><span>Same spot, on the way back</span></div></div>
+          </div>
+          <div class="pairrow">
+            <div class="who"><b>No long-term memory</b>Out, then back</div>
+            <div class="media"><video id="pairB" muted playsinline preload="auto" poster="media/pair-C1.webp"><source src="media/pair-C1.mp4" type="video/mp4"></video><div class="halves"><span>On the way out</span><span>Same spot, on the way back</span></div></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="block" id="ablate">
+      <h2>Switch it off, piece by piece</h2>
+      <p class="prose lead">Same frozen weights, one change at a time, scored by the mirror test. Pick a change to see what it does to the context.</p>
+      <div class="console">
+        <div class="strip-wrap">
+          <svg class="strip" id="ablateStrip" role="img" aria-label="The model's context with the selected change applied"></svg>
+          <p class="now-desc" id="ablateDesc" aria-live="polite"></p>
+        </div>
+        <div class="forest" id="forest"></div>
+      </div>
+    </section>
+
+    <section class="block" id="findings">
+      <h2>What it found</h2>
+      <div class="findings">
+        <div class="finding">
+          <h3>A postcard of home</h3>
+          <p>How much of long-term memory's benefit you keep with a cheaper substitute.</p>
+          <div class="seg" role="group" aria-label="Walk length" id="meterSeg">
+            <button type="button" data-h="short" aria-pressed="true">Short walks</button>
+            <button type="button" data-h="long">Long walks</button>
+          </div>
+          <div class="meter" id="meter">
+            <span class="end l">No long-term memory</span>
+            <span class="end r">Released</span>
+          </div>
+        </div>
+        <div class="finding">
+          <h3>The retrieval ladder flips</h3>
+          <p>Picking memories by looks does worse than picking them at random.</p>
+          <svg id="ladder" viewBox="0 0 460 230" role="img" aria-label="Expected ranking: camera overlap, look-alike, random, none. Measured ranking: camera overlap, random, look-alike, none."></svg>
+        </div>
+        <div class="finding">
+          <h3>Lies hurt more than silence</h3>
+          <p>Removing camera positions hurts. Feeding the memories wrong ones hurts far more.</p>
+          <svg id="lies" viewBox="0 0 460 170" role="img" aria-label="Camera rays removed: plus 0.056 LPIPS. Camera rays faked: plus 0.140, 2.5 times worse."></svg>
+        </div>
+        <div class="finding">
+          <h3>Memory pays with distance</h3>
+          <p>The farther apart the two views, the more memory matters, and random picks fall behind.</p>
+          <div class="rel" id="distWrap">
+            <svg id="dist" viewBox="0 0 460 270" role="img" aria-label="Mirror error against how many frames apart the pair is, for the released model, random memories and no long-term memory. The gap grows with distance."></svg>
+          </div>
+        </div>
+      </div>
+      <details class="numbers">
+        <summary>Show the numbers</summary>
+        <table id="numTable">
+          <thead><tr><th>Change</th><th>Walks</th><th>Change in mirror error (LPIPS)</th><th>95% interval</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </details>
+    </section>
+
+    <section class="block" id="cite">
+      <div class="cite">
+        <a class="paper-thumb" href="Dua_2026_What_Does_a_World_Model_Remember.pdf" aria-label="Open the paper (PDF)">
+          <img src="media/paper-page1.jpg" alt="First page of the paper" width="680" height="880" loading="lazy">
+        </a>
+        <div>
+          <h3>How and What Does a World Model Remember?</h3>
+          <p class="meta">Ashmita Dua, UC Santa Cruz. NeurIPS 2026 workshop on Continual World Models.</p>
+          <div class="actions">
+            <a class="btn primary" href="Dua_2026_What_Does_a_World_Model_Remember.pdf">Download the paper (PDF, 4 MB)</a>
+            <button class="btn" id="copyBib" type="button">Copy BibTeX</button>
+          </div>
+<pre class="bib" id="bib">@inproceedings{dua2026remember,
+  title     = {How and What Does a World Model Remember?},
+  author    = {Dua, Ashmita},
+  booktitle = {CWM NeurIPS 2026 workshop},
+  year      = {2026}
+}</pre>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <span>All clips are Matrix-Game 3.0 generations with frozen weights.</span>
+    <a href="/">Back to Ashmita Dua's site</a>
+  </footer>
+</div>
+
+<script id="wm-data" type="application/json">{"trace":{"C0":[{"start":0,"end":56,"chunk":0,"leg":"still","ctx":null,"mem":[]},{"start":57,"end":96,"chunk":1,"leg":"forward","ctx":[41,56],"mem":[[1,4],[1,4],[1,4],[1,4],[1,4]]},{"start":97,"end":136,"chunk":2,"leg":"forward","ctx":[81,96],"mem":[[1,4],[73,76],[65,68],[57,60],[1,4]]},{"start":137,"end":176,"chunk":3,"leg":"forward","ctx":[121,136],"mem":[[93,96],[113,116],[105,108],[97,100],[1,4]]},{"start":177,"end":216,"chunk":4,"leg":"forward","ctx":[161,176],"mem":[[133,136],[153,156],[145,148],[137,140],[1,4]]},{"start":217,"end":256,"chunk":5,"leg":"forward","ctx":[201,216],"mem":[[173,176],[193,196],[185,188],[177,180],[1,4]]},{"start":257,"end":296,"chunk":6,"leg":"forward","ctx":[241,256],"mem":[[213,216],[233,236],[225,228],[217,220],[1,4]]},{"start":297,"end":336,"chunk":7,"leg":"forward","ctx":[281,296],"mem":[[253,256],[273,276],[265,268],[257,260],[1,4]]},{"start":337,"end":376,"chunk":8,"leg":"forward","ctx":[321,336],"mem":[[293,296],[313,316],[305,308],[297,300],[1,4]]},{"start":377,"end":416,"chunk":9,"leg":"back","ctx":[361,376],"mem":[[309,312],[317,320],[325,328],[333,336],[1,4]]},{"start":417,"end":456,"chunk":10,"leg":"back","ctx":[401,416],"mem":[[297,300],[277,280],[285,288],[293,296],[1,4]]},{"start":457,"end":496,"chunk":11,"leg":"back","ctx":[441,456],"mem":[[229,232],[237,240],[245,248],[253,256],[1,4]]},{"start":497,"end":536,"chunk":12,"leg":"back","ctx":[481,496],"mem":[[189,192],[197,200],[205,208],[241,244],[1,4]]},{"start":537,"end":576,"chunk":13,"leg":"back","ctx":[521,536],"mem":[[149,152],[157,160],[165,168],[173,176],[1,4]]},{"start":577,"end":616,"chunk":14,"leg":"back","ctx":[561,576],"mem":[[109,112],[117,120],[125,128],[133,136],[1,4]]},{"start":617,"end":656,"chunk":15,"leg":"back","ctx":[601,616],"mem":[[69,72],[105,108],[85,88],[93,96],[1,4]]},{"start":657,"end":696,"chunk":16,"leg":"back","ctx":[641,656],"mem":[[1,4],[1,4],[73,76],[1,4],[1,4]]}],"C11":[{"start":0,"end":56,"chunk":0,"leg":"still","ctx":null,"mem":[]},{"start":57,"end":96,"chunk":1,"leg":"forward","ctx":[41,56],"mem":[[1,4],[1,4],[1,4],[1,4],[1,4],[1,4],[1,4],[1,4]]},{"start":97,"end":136,"chunk":2,"leg":"forward","ctx":[81,96],"mem":[[1,4],[73,76],[65,68],[57,60],[77,80],[69,72],[61,64],[1,4]]},{"start":137,"end":176,"chunk":3,"leg":"forward","ctx":[121,136],"mem":[[93,96],[113,116],[105,108],[97,100],[117,120],[109,112],[101,104],[1,4]]},{"start":177,"end":216,"chunk":4,"leg":"forward","ctx":[161,176],"mem":[[133,136],[153,156],[145,148],[137,140],[157,160],[149,152],[141,144],[1,4]]},{"start":217,"end":256,"chunk":5,"leg":"forward","ctx":[201,216],"mem":[[173,176],[193,196],[185,188],[177,180],[197,200],[189,192],[181,184],[1,4]]},{"start":257,"end":296,"chunk":6,"leg":"forward","ctx":[241,256],"mem":[[213,216],[233,236],[225,228],[217,220],[237,240],[229,232],[221,224],[1,4]]},{"start":297,"end":336,"chunk":7,"leg":"forward","ctx":[281,296],"mem":[[253,256],[273,276],[265,268],[257,260],[277,280],[269,272],[261,264],[1,4]]},{"start":337,"end":376,"chunk":8,"leg":"forward","ctx":[321,336],"mem":[[293,296],[313,316],[305,308],[297,300],[317,320],[309,312],[301,304],[1,4]]},{"start":377,"end":416,"chunk":9,"leg":"back","ctx":[361,376],"mem":[[309,312],[317,320],[325,328],[333,336],[341,344],[349,352],[341,344],[1,4]]},{"start":417,"end":456,"chunk":10,"leg":"back","ctx":[401,416],"mem":[[297,300],[277,280],[285,288],[293,296],[301,304],[309,312],[317,320],[1,4]]},{"start":457,"end":496,"chunk":11,"leg":"back","ctx":[441,456],"mem":[[229,232],[237,240],[245,248],[253,256],[289,292],[297,300],[277,280],[1,4]]},{"start":497,"end":536,"chunk":12,"leg":"back","ctx":[481,496],"mem":[[189,192],[197,200],[205,208],[241,244],[221,224],[229,232],[237,240],[1,4]]},{"start":537,"end":576,"chunk":13,"leg":"back","ctx":[521,536],"mem":[[149,152],[157,160],[165,168],[173,176],[181,184],[189,192],[197,200],[1,4]]},{"start":577,"end":616,"chunk":14,"leg":"back","ctx":[561,576],"mem":[[109,112],[117,120],[125,128],[133,136],[169,172],[149,152],[157,160],[1,4]]},{"start":617,"end":656,"chunk":15,"leg":"back","ctx":[601,616],"mem":[[69,72],[105,108],[85,88],[93,96],[101,104],[109,112],[117,120],[1,4]]},{"start":657,"end":696,"chunk":16,"leg":"back","ctx":[641,656],"mem":[[1,4],[1,4],[73,76],[1,4],[61,64],[69,72],[105,108],[1,4]]}],"C1":[{"start":0,"end":56,"chunk":0,"leg":"still","ctx":null,"mem":[]},{"start":57,"end":96,"chunk":1,"leg":"forward","ctx":[41,56],"mem":[]},{"start":97,"end":136,"chunk":2,"leg":"forward","ctx":[81,96],"mem":[]},{"start":137,"end":176,"chunk":3,"leg":"forward","ctx":[121,136],"mem":[]},{"start":177,"end":216,"chunk":4,"leg":"forward","ctx":[161,176],"mem":[]},{"start":217,"end":256,"chunk":5,"leg":"forward","ctx":[201,216],"mem":[]},{"start":257,"end":296,"chunk":6,"leg":"forward","ctx":[241,256],"mem":[]},{"start":297,"end":336,"chunk":7,"leg":"forward","ctx":[281,296],"mem":[]},{"start":337,"end":376,"chunk":8,"leg":"forward","ctx":[321,336],"mem":[]},{"start":377,"end":416,"chunk":9,"leg":"back","ctx":[361,376],"mem":[]},{"start":417,"end":456,"chunk":10,"leg":"back","ctx":[401,416],"mem":[]},{"start":457,"end":496,"chunk":11,"leg":"back","ctx":[441,456],"mem":[]},{"start":497,"end":536,"chunk":12,"leg":"back","ctx":[481,496],"mem":[]},{"start":537,"end":576,"chunk":13,"leg":"back","ctx":[521,536],"mem":[]},{"start":577,"end":616,"chunk":14,"leg":"back","ctx":[561,576],"mem":[]},{"start":617,"end":656,"chunk":15,"leg":"back","ctx":[601,616],"mem":[]},{"start":657,"end":696,"chunk":16,"leg":"back","ctx":[641,656],"mem":[]}]},"lh":{"C0":[[2,0.1195,40],[14,0.1661,40],[26,0.1829,40],[38,0.1957,40],[50,0.22,40],[62,0.2435,40],[74,0.2643,40],[86,0.3007,40],[98,0.303,40],[110,0.3158,40],[122,0.3305,40],[134,0.3447,40],[146,0.3681,40],[158,0.3942,40],[170,0.4208,40],[182,0.4312,40],[194,0.4439,40],[206,0.4565,40],[218,0.456,40],[230,0.4663,40],[242,0.4811,40],[254,0.4907,40],[266,0.497,40],[278,0.5031,40],[290,0.5062,40],[302,0.5086,40],[314,0.5121,40]],"C1":[[2,0.1238,40],[14,0.1719,40],[26,0.185,40],[38,0.2123,40],[50,0.2495,40],[62,0.3009,40],[74,0.3509,40],[86,0.3884,40],[98,0.4109,40],[110,0.4357,40],[122,0.4567,40],[134,0.482,40],[146,0.5066,40],[158,0.5246,40],[170,0.5438,40],[182,0.5647,40],[194,0.5867,40],[206,0.6032,40],[218,0.6139,40],[230,0.629,40],[242,0.6428,40],[254,0.653,40],[266,0.663,40],[278,0.6751,40],[290,0.6853,40],[302,0.6944,40],[314,0.7006,40]],"C6":[[2,0.1243,40],[14,0.1743,40],[26,0.1983,40],[38,0.2298,40],[50,0.2587,40],[62,0.2925,40],[74,0.3291,40],[86,0.3757,40],[98,0.4018,40],[110,0.4313,40],[122,0.4476,40],[134,0.4554,40],[146,0.4664,40],[158,0.4876,40],[170,0.5058,40],[182,0.5204,40],[194,0.5336,40],[206,0.5448,40],[218,0.5508,40],[230,0.5531,40],[242,0.5569,40],[254,0.5625,40],[266,0.5642,40],[278,0.5681,40],[290,0.5698,40],[302,0.5736,40],[314,0.5792,40]]}}</script>
+<script>
+(() => {
+  const DATA = JSON.parse(document.getElementById('wm-data').textContent);
+  const FPS = 17;
+  const NS = 'http://www.w3.org/2000/svg';
+  const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const $ = (s) => document.querySelector(s);
+  const el = (tag, attrs, parent, text) => {
+    const e = document.createElementNS(NS, tag);
+    for (const k in attrs || {}) e.setAttribute(k, attrs[k]);
+    if (text != null) e.textContent = text;
+    if (parent) parent.appendChild(e);
+    return e;
+  };
+  const css = (name) => `var(--${name})`;
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const fmt = (v, d = 3) => (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v).toFixed(d);
+
+  /* ---------- conditions (Table 1 and Table 5 of the paper) ---------- */
+  const C = {
+    C0:  { name: 'Released model', desc: 'Nothing switched off.' },
+    C1:  { name: 'No long-term memory', desc: 'All five memory slots removed, first view included.', h: 'short', d: .0667, ci: [.0565, .0775], mem: 'removed', sink: 'removed' },
+    C2:  { name: 'First view only', desc: 'Every memory slot holds a copy of the first view.', h: 'short', d: .0286, ci: [.0194, .0370], mem: 'sink' },
+    C3:  { name: 'Shorter recent context', desc: 'Recent context cut from 16 frames to 4.', h: 'short', d: .0433, ci: [.0216, .0650], recent: 'one' },
+    C4:  { name: 'Recent frames faked', desc: 'Recent frames replaced by the first view. The model never saw this in training, so it is left out of the headline results.', h: 'short', d: .1895, ci: [.1435, .2333], recent: 'sink', ood: true },
+    C5:  { name: 'Look-alike memories', desc: 'Memories picked by visual similarity instead of camera overlap.', h: 'short', d: .0226, ci: [.0149, .0305], mem: 'glyph', glyph: '≈' },
+    C6:  { name: 'Random memories', desc: 'Memories picked at random from the past.', h: 'short', d: .0111, ci: [.0053, .0177], mem: 'glyph', glyph: '?' },
+    C7:  { name: 'Camera positions off', desc: 'No camera-position encoding on any frame. Some clips stop moving properly.', h: 'short', d: .0555, ci: [.0249, .0846], rays: 'off' },
+    C8:  { name: 'Camera positions faked', desc: 'Each memory claims it was seen from where the camera is now. This corrupts an input rather than removing it, so it is an upper bound.', h: 'short', d: .1402, ci: [.1010, .1778], rays: 'fake' },
+    C9:  { name: 'Duplicate slots fixed', desc: 'Stops memory slots collapsing into copies of one moment. A repair, not a removal.', h: 'short', d: .0116, ci: [.0056, .0183], mem: 'glyph', glyph: '≠' },
+    L1:  { name: 'No long-term memory', desc: 'All five memory slots removed, on long walks.', h: 'long', d: .123, ci: [.083, .164], mem: 'removed', sink: 'removed', code: 'C1' },
+    L6:  { name: 'Random memories', desc: 'Memories picked at random, on long walks. Now they keep only 38% of memory’s benefit.', h: 'long', d: .076, ci: [.048, .105], mem: 'glyph', glyph: '?', code: 'C6' },
+    C10: { name: 'Evenly spaced memories', desc: 'Memories spread evenly through time, ignoring the camera.', h: 'long', d: .073, ci: [.039, .111], mem: 'glyph', glyph: '=' },
+    C11: { name: 'Eight memories', desc: 'Three more camera-matched slots. Better in 9 of 10 scenes, from two lines of code.', h: 'long', d: -.022, ci: [-.037, -.006], extra: 3 },
+  };
+
+  /* ---------- memory strip renderer ---------- */
+  // Draws the model's context as a row of latent blocks: first view | retrieved memories |
+  // last 16 frames | 40 frames being drawn. `key` picks a condition from C, which can remove
+  // slots (dashed rose ×), swap what fills them (glyph), add slots (+), or break the camera bars.
+  function drawStrip(svg, key) {
+    const cfg = C[key] || C.C0;
+    while (svg.firstChild) svg.removeChild(svg.firstChild);
+    // On narrow screens the frames being drawn wrap to a second row and the text is enlarged,
+    // so labels stay readable once the diagram is scaled down to the screen width.
+    const compact = svg.getBoundingClientRect().width < 560;
+    const W = 40, H = 52, G = 6, RAY = 6;
+    const GG = compact ? 26 : 34;            // gap between groups
+    const LEFT = compact ? 30 : 34;          // side margin inside the viewBox
+    const FS = compact ? 21 : 14;            // group label size
+    const rowH = RAY + 5 + H + 14 + FS + 10;  // one row: camera bar, block, bracket, label baseline
+    const ROW = rowH + 34;                       // distance from one row's top to the next
+    const retrievedN = 4 + (cfg.extra || 0);
+    const defs = el('defs', {}, svg);
+    const pat = el('pattern', { id: svg.id + '-hatch', width: 6, height: 6, patternUnits: 'userSpaceOnUse', patternTransform: 'rotate(45)' }, defs);
+    el('line', { x1: 0, y1: 0, x2: 0, y2: 6, stroke: css('ink-3'), 'stroke-width': 1.4, opacity: .55 }, pat);
+    const zz = el('pattern', { id: svg.id + '-zz', width: 8, height: 6, patternUnits: 'userSpaceOnUse' }, defs);
+    el('path', { d: 'M0 5 L2 1 L4 5 L6 1 L8 5', fill: 'none', stroke: css('rose'), 'stroke-width': 1.4 }, zz);
+
+    let x = LEFT, top = 18, maxRight = 0;
+    const groups = [];
+    const slot = (kind, state) => {
+      const g = el('g', {}, svg);
+      const y = top + RAY + 5;
+      const removed = state === 'removed';
+      let fill = { sink: css('amber'), mem: css('blue'), recent: css('recent'), next: `url(#${svg.id}-hatch)` }[kind];
+      if (state === 'sink') fill = css('amber');
+      const r = el('rect', { x, y, width: W, height: H, rx: 7, fill: removed ? 'none' : fill }, g);
+      if (removed) { r.setAttribute('stroke', css('rose')); r.setAttribute('stroke-dasharray', '4 4'); r.setAttribute('stroke-width', 1.5); r.setAttribute('opacity', .9); }
+      if (kind === 'next') { r.setAttribute('stroke', css('ink-3')); r.setAttribute('stroke-width', 1.2); r.setAttribute('stroke-opacity', .6); }
+      if (state === 'extra') { r.setAttribute('stroke', css('ink')); r.setAttribute('stroke-width', 2); }
+      const glyph = state === 'glyph' ? cfg.glyph : state === 'extra' ? '+' : null;
+      if (glyph) el('text', { x: x + W / 2, y: y + H / 2 + 7, 'text-anchor': 'middle', 'font-size': 20, 'font-weight': 600, fill: '#fff' }, g, glyph);
+      if (removed) el('text', { x: x + W / 2, y: y + H / 2 + 6, 'text-anchor': 'middle', 'font-size': 17, fill: css('rose') }, g, '×');
+      // camera-position bar (frames still being drawn have none yet)
+      if (kind !== 'next' && !removed) {
+        const fake = cfg.rays === 'fake' && kind === 'mem';
+        const off = cfg.rays === 'off';
+        const bar = el('rect', { x: x + 4, y: top, width: W - 8, height: RAY, rx: 3, fill: fake ? `url(#${svg.id}-zz)` : off ? 'none' : css('ink-3') }, g);
+        if (off) { bar.setAttribute('stroke', css('rose')); bar.setAttribute('stroke-dasharray', '3 3'); }
+        if (fake) { bar.setAttribute('stroke', css('rose')); bar.setAttribute('stroke-width', 1); }
+      }
+      x += W + G;
+    };
+    const group = (label, fn) => {
+      const x0 = x; fn(); const x1 = x - G;
+      groups.push([x0, x1, label, top]);
+      maxRight = Math.max(maxRight, x1);
+      x += GG - G;
+    };
+
+    group('First view', () => slot('sink', cfg.sink === 'removed' ? 'removed' : 'normal'));
+    group(compact ? 'Retrieved' : retrievedN > 4 ? 'Retrieved memories (8 slots)' : 'Retrieved memories', () => {
+      for (let i = 0; i < retrievedN; i++) {
+        let st = 'normal';
+        if (cfg.mem === 'removed') st = 'removed';
+        else if (cfg.mem === 'sink') st = 'sink';
+        else if (cfg.mem === 'glyph') st = 'glyph';
+        if (i >= 4) st = 'extra';
+        slot('mem', st);
+      }
+    });
+    group('Last 16 frames', () => {
+      for (let i = 0; i < 4; i++) {
+        let st = 'normal';
+        if (cfg.recent === 'one' && i < 3) st = 'removed';
+        if (cfg.recent === 'sink') st = 'sink';
+        slot('recent', st);
+      }
+    });
+    const ctxEnd = x - GG / 2 - G / 2;
+    if (compact) { x = LEFT; top += ROW; }
+    group('Next 40 frames, being drawn', () => { for (let i = 0; i < 10; i++) slot('next', 'normal'); });
+
+    groups.forEach(([a, b, label, gt]) => {
+      const yb = gt + RAY + 5 + H + 14;
+      el('path', { d: `M${a} ${yb} v5 H${b} v-5`, fill: 'none', stroke: css('rule'), 'stroke-width': 1.5 }, svg);
+      el('text', { x: (a + b) / 2, y: yb + FS + 10, 'text-anchor': 'middle', 'font-size': FS, fill: css('ink-2') }, svg, label);
+    });
+    // dotted divider between what the model reads (left) and what it is drawing (right)
+    if (!compact) el('line', { x1: ctxEnd, x2: ctxEnd, y1: 12, y2: 18 + RAY + 5 + H + 4, stroke: css('ink-3'), 'stroke-dasharray': '2 4', 'stroke-width': 1.2 }, svg);
+    svg.setAttribute('viewBox', `0 0 ${maxRight + LEFT} ${top + rowH + 8}`);
+  }
+
+  /* ---------- teaser ---------- */
+  const teaser = $('#teaser');
+  const phases = [[0, 56, 'Standing still', ''], [57, 96, 'Walk out', ''], [97, 136, 'Turn left', ''], [137, 176, 'Turn back', 'home'], [177, 216, 'Walk home', 'home']];
+  const pb = $('#phasebar');
+  const phaseBtns = phases.map(([a, b, label, cls]) => {
+    const btn = document.createElement('button');
+    btn.type = 'button'; btn.className = 'phase ' + cls; btn.textContent = label;
+    btn.style.setProperty('--w', b - a + 1);
+    btn.addEventListener('click', () => { teaser.currentTime = (a + 0.5) / FPS; if (teaser.paused && !reduceMotion) teaser.play(); });
+    pb.appendChild(btn); return btn;
+  });
+  const head = document.createElement('div'); head.className = 'playhead'; pb.appendChild(head);
+  const tToggle = $('#teaserToggle');
+  const syncTeaser = () => {
+    const f = teaser.currentTime * FPS;
+    head.style.left = `calc(${clamp(f / 217, 0, 1) * 100}% - 1px)`;
+    phases.forEach(([a, b], i) => phaseBtns[i].classList.toggle('on', f >= a && f < b + 1));
+    tToggle.textContent = teaser.paused ? 'Play' : 'Pause';
+  };
+  (function loop() { syncTeaser(); requestAnimationFrame(loop); })();
+  tToggle.addEventListener('click', () => (teaser.paused ? teaser.play() : teaser.pause()));
+  if (!reduceMotion) { teaser.autoplay = true; teaser.play().catch(() => {}); }
+
+  /* ---------- stack strip ---------- */
+  drawStrip($('#stackStrip'), 'C0');
+  let resizeTimer;
+  addEventListener('resize', () => {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(() => { drawStrip($('#stackStrip'), 'C0'); drawStrip($('#ablateStrip'), selected); }, 150);
+  });
+
+  /* ---------- watch it remember ---------- */
+  const walk = $('#walk'), tl = $('#timeline'), wPlay = $('#watchPlay');
+  let watchCond = 'C0';
+  // On phones the timeline gets a narrower coordinate space so its labels stay legible.
+  const TLW = tl.getBoundingClientRect().width < 560 ? 520 : 1000, TFS = TLW < 1000 ? 17 : 13;
+  tl.setAttribute('viewBox', `0 0 ${TLW} 170`);
+  const TOTAL = 697, X0 = 20, X1 = TLW - 20, TY = 118;
+  const fx = (f) => X0 + (f / (TOTAL - 1)) * (X1 - X0);
+  const chunkAt = (cond, f) => DATA.trace[cond].find((c) => f >= c.start && f <= c.end) || DATA.trace[cond][0];
+  const tlStatic = el('g', {}, tl), tlDyn = el('g', {}, tl);
+  // legs
+  [[0, 56, 'Still'], [57, 376, 'Walking forward'], [377, 696, 'Walking back']].forEach(([a, b, label]) => {
+    el('text', { x: (fx(a) + fx(b)) / 2, y: 160, 'text-anchor': 'middle', 'font-size': TFS, fill: css('ink-3') }, tlStatic, label);
+    el('line', { x1: fx(a), x2: fx(a), y1: 136, y2: 146, stroke: css('rule'), 'stroke-width': 1.5 }, tlStatic);
+  });
+  el('line', { x1: X0, x2: X1, y1: TY, y2: TY, stroke: css('rule'), 'stroke-width': 4, 'stroke-linecap': 'round' }, tlStatic);
+
+  function drawTimeline(f) {
+    while (tlDyn.firstChild) tlDyn.removeChild(tlDyn.firstChild);
+    const ch = chunkAt(watchCond, f);
+    el('line', { x1: X0, x2: fx(f), y1: TY, y2: TY, stroke: css('ink-3'), 'stroke-width': 4, 'stroke-linecap': 'round' }, tlDyn);
+    if (ch.ctx) el('rect', { x: fx(ch.ctx[0]), y: TY - 9, width: Math.max(4, fx(ch.ctx[1] + 1) - fx(ch.ctx[0])), height: 18, rx: 3, fill: css('recent') }, tlDyn);
+    const nowX = fx(f);
+    // memory arcs; identical spans are drawn once with a count
+    const counts = new Map();
+    ch.mem.forEach((s, i) => {
+      const k = s[0] + '-' + s[1];
+      const isSink = i === ch.mem.length - 1 && s[0] === 1;
+      const prev = counts.get(k) || { n: 0, sink: false, s };
+      prev.n += 1; prev.sink = prev.sink || isSink; counts.set(k, prev);
+    });
+    counts.forEach(({ n, sink, s }) => {
+      const mx = (fx(s[0]) + fx(s[1])) / 2;
+      const h = clamp(Math.abs(nowX - mx) * 0.32, 18, 96);
+      const col = sink ? css('amber') : css('blue');
+      el('path', { d: `M${mx} ${TY - 6} Q ${(mx + nowX) / 2} ${TY - 6 - h * 2} ${nowX} ${TY - 10}`, fill: 'none', stroke: col, 'stroke-width': 2, 'stroke-linecap': 'round', opacity: .95 }, tlDyn);
+      el('circle', { cx: mx, cy: TY, r: 6, fill: col, stroke: css('bg'), 'stroke-width': 2 }, tlDyn);
+      if (n > 1) el('text', { x: mx + 9, y: TY - 12, 'font-size': TFS - 1, fill: css('ink-2') }, tlDyn, `×${n}`);
+    });
+    drawAges(ch, counts, f);
+    el('line', { x1: nowX, x2: nowX, y1: 10, y2: TY + 12, stroke: css('ink'), 'stroke-width': 1.5 }, tlDyn);
+    el('text', { x: clamp(nowX, 30, TLW - 30), y: 8, 'text-anchor': 'middle', 'font-size': TFS - 1, fill: css('ink') }, tlDyn, 'now');
+  }
+  // Lollipop chart: one row per thing in context, length = seconds between it and the frame on screen.
+  // On the way out memories sit just behind the short-term window; on the way home they reach back
+  // to the matching place on the outbound leg. The first view reaches all the way to the start.
+  const agesSvg = $('#ages');
+  const AL = 96, AR = 268, MAXS = 42, RH = 27, RY0 = 22;
+  const sx = (sec) => AL + (clamp(sec, 0, MAXS) / MAXS) * (AR - AL);
+  const agesAxis = el('g', {}, agesSvg), agesDyn = el('g', {}, agesSvg);
+  [0, 10, 20, 30, 40].forEach((t) => {
+    el('line', { x1: sx(t), x2: sx(t), y1: 6, y2: 262, stroke: css('rule'), 'stroke-width': 1 }, agesAxis);
+    el('text', { x: sx(t), y: 280, 'text-anchor': 'middle', 'font-size': 12, fill: css('ink-3'), class: 'num' }, agesAxis, t);
+  });
+  el('text', { x: (AL + AR) / 2, y: 298, 'text-anchor': 'middle', 'font-size': 12, fill: css('ink-3') }, agesAxis, 'seconds ago');
+  function drawAges(ch, counts, f) {
+    while (agesDyn.firstChild) agesDyn.removeChild(agesDyn.firstChild);
+    const rows = [];
+    if (ch.ctx) rows.push({ label: 'Last 16 frames', a: (f - ch.ctx[1]) / FPS, b: (f - ch.ctx[0] + 1) / FPS, col: css('recent') });
+    [...counts.values()]
+      .map(({ n, sink, s }) => ({ label: sink ? 'First view' : 'Memory', age: (f - (s[0] + s[1]) / 2) / FPS, col: sink ? css('amber') : css('blue'), n }))
+      .sort((p, q) => p.age - q.age)
+      .forEach((r) => rows.push(r));
+    rows.forEach((r, i) => {
+      const y = RY0 + i * RH;
+      el('text', { x: 0, y: y + 4, 'font-size': 13, fill: css('ink') }, agesDyn, r.label + (r.n > 1 ? ` ×${r.n}` : ''));
+      if (r.a != null) {
+        el('rect', { x: sx(r.a), y: y - 5, width: Math.max(3, sx(r.b) - sx(r.a)), height: 10, rx: 3, fill: r.col }, agesDyn);
+        return;
+      }
+      el('line', { x1: AL, x2: sx(r.age), y1: y, y2: y, stroke: r.col, 'stroke-width': 2, 'stroke-linecap': 'round' }, agesDyn);
+      el('circle', { cx: sx(r.age), cy: y, r: 5, fill: r.col, stroke: css('bg'), 'stroke-width': 2 }, agesDyn);
+      el('text', { x: sx(r.age) + 10, y: y + 4, 'font-size': 12, fill: css('ink-2'), class: 'num' }, agesDyn, r.age.toFixed(1) + ' s');
+    });
+    if (!counts.size && f > 56) el('text', { x: 0, y: RY0 + RH + 4, 'font-size': 13, fill: css('ink-3') }, agesDyn, 'Nothing older survives');
+  }
+  const syncWalk = () => { drawTimeline(Math.min(TOTAL - 1, Math.floor(walk.currentTime * FPS))); wPlay.textContent = walk.paused ? (walk.ended ? 'Replay' : 'Play') : 'Pause'; };
+  (function wloop() { if (!walk.paused) syncWalk(); requestAnimationFrame(wloop); })();
+  walk.addEventListener('seeked', syncWalk); walk.addEventListener('pause', syncWalk); walk.addEventListener('loadedmetadata', syncWalk);
+  wPlay.addEventListener('click', () => { if (walk.ended) walk.currentTime = 0; walk.paused ? walk.play() : walk.pause(); });
+  document.querySelectorAll('#watch .seg button').forEach((b) => b.addEventListener('click', () => {
+    document.querySelectorAll('#watch .seg button').forEach((o) => o.setAttribute('aria-pressed', o === b));
+    const t = walk.currentTime, was = !walk.paused;
+    watchCond = b.dataset.c;
+    walk.poster = `media/walk-${watchCond}.webp`;
+    walk.src = `media/walk-${watchCond}.mp4`;
+    walk.addEventListener('loadedmetadata', () => { walk.currentTime = t; if (was) walk.play(); }, { once: true });
+    drawTimeline(Math.floor(t * FPS));
+  }));
+  let scrubbing = false;
+  const scrubTo = (ev) => {
+    const r = tl.getBoundingClientRect();
+    const vx = ((ev.clientX - r.left) / r.width) * TLW;
+    const f = clamp(Math.round(((vx - X0) / (X1 - X0)) * (TOTAL - 1)), 0, TOTAL - 1);
+    walk.currentTime = (f + 0.5) / FPS; drawTimeline(f);
+  };
+  tl.addEventListener('pointerdown', (e) => { scrubbing = true; tl.setPointerCapture(e.pointerId); walk.pause(); scrubTo(e); });
+  tl.addEventListener('pointermove', (e) => scrubbing && scrubTo(e));
+  tl.addEventListener('pointerup', () => (scrubbing = false));
+  drawTimeline(250);
+  walk.addEventListener('loadedmetadata', () => { if (walk.currentTime === 0) walk.currentTime = 250.5 / FPS; }, { once: true });
+
+  /* ---------- mirror test ---------- */
+  const arcs = $('#arcs'), range = $('#pairRange'), readout = $('#readout');
+  const pA = $('#pairA'), pB = $('#pairB');
+  // Phones get a narrower, shorter coordinate space (and +3 on text sizes) so labels stay legible.
+  const narrowArcs = arcs.getBoundingClientRect().width < 560;
+  const AW = narrowArcs ? 480 : 1000, AFS = narrowArcs ? 3 : 0;
+  const N = 80, PAIRS = 79, AX0 = narrowArcs ? 20 : 40, AX1 = AW - AX0, AY = narrowArcs ? 150 : 236;
+  arcs.setAttribute('viewBox', `0 0 ${AW} ${AY + 64}`);
+  const ax = (k) => AX0 + (k / 159) * (AX1 - AX0);
+  const arcG = el('g', {}, arcs), selG = el('g', {}, arcs), labG = el('g', {}, arcs);
+  // short-term window band near the turn
+  el('rect', { x: ax(71), y: AY - 40, width: ax(87) - ax(71), height: 40, fill: css('shade') }, arcG);
+  const arcPaths = [];
+  for (let i = 0; i < PAIRS; i++) {
+    const j = 2 * N - 2 - i, a = ax(i), b = ax(j);
+    const rx = (b - a) / 2, ry = Math.min(rx * 0.44, AY - 36);
+    const inside = j - i <= 16;
+    if (!inside && i % 3) continue;
+    arcPaths.push(el('path', { d: `M${a} ${AY} A ${rx} ${ry} 0 0 1 ${b} ${AY}`, fill: 'none', stroke: inside ? css('ink-3') : css('muted-mark'), 'stroke-width': 1, 'stroke-dasharray': inside ? '2 3' : null, opacity: inside ? .6 : .9 }, arcG));
+  }
+  el('line', { x1: AX0, x2: AX1, y1: AY, y2: AY, stroke: css('ink-3'), 'stroke-width': 2 }, labG);
+  [[0, 39, 'Forward'], [40, 79, 'Turn left'], [80, 119, 'Turn right'], [120, 159, 'Back']].forEach(([a, b, t], k) => {
+    el('text', { x: (ax(a) + ax(b)) / 2, y: AY + 26, 'text-anchor': 'middle', 'font-size': 14 + AFS, fill: css('ink-2') }, labG, t);
+    if (k) el('line', { x1: ax(a), x2: ax(a), y1: AY - 5, y2: AY + 6, stroke: css('ink-3'), 'stroke-width': 1.5 }, labG);
+  });
+  el('text', { x: ax(79.5), y: AY + 50, 'text-anchor': 'middle', 'font-size': 13 + AFS, fill: css('ink-3') }, labG, 'turnaround');
+  el('text', { x: ax(79.5), y: AY - 46, 'text-anchor': 'middle', 'font-size': 12 + AFS, fill: css('ink-3') }, labG, 'within 16 frames: not counted');
+  el('text', { x: AX0, y: AY + 50, 'font-size': 13 + AFS, fill: css('ink-3') }, labG, 'way out');
+  el('text', { x: AX1, y: AY + 50, 'text-anchor': 'end', 'font-size': 13 + AFS, fill: css('ink-3') }, labG, 'way home');
+
+  function setPair(i, seek = true) {
+    i = clamp(i, 0, PAIRS - 1);
+    range.value = i;
+    while (selG.firstChild) selG.removeChild(selG.firstChild);
+    const j = 2 * N - 2 - i, sep = j - i, a = ax(i), b = ax(j);
+    const rx = (b - a) / 2, ry = Math.min(rx * 0.44, AY - 36);
+    const inside = sep <= 16;
+    const col = inside ? css('ink-3') : css('blue');
+    el('path', { d: `M${a} ${AY} A ${rx} ${ry} 0 0 1 ${b} ${AY}`, fill: 'none', stroke: col, 'stroke-width': 3, 'stroke-linecap': 'round' }, selG);
+    el('circle', { cx: a, cy: AY, r: 6, fill: col, stroke: css('bg'), 'stroke-width': 2 }, selG);
+    el('circle', { cx: b, cy: AY, r: 6, fill: col, stroke: css('bg'), 'stroke-width': 2 }, selG);
+    readout.innerHTML = `<span>Pair <strong class="num">${i + 1}</strong> of ${PAIRS}</span><span><strong class="num">${sep}</strong> frames apart (<span class="num">${(sep / FPS).toFixed(1)}</span> s)</span>` +
+      (inside ? `<span class="flag">Inside the short-term window, so not counted</span>` : '');
+    if (seek) { const t = (i + 0.5) / FPS; [pA, pB].forEach((v) => { v.pause(); v.currentTime = t; }); }
+  }
+  range.addEventListener('input', () => setPair(+range.value));
+  const pickFromPointer = (ev) => {
+    const r = arcs.getBoundingClientRect();
+    const vx = ((ev.clientX - r.left) / r.width) * AW;
+    let k = Math.round(((vx - AX0) / (AX1 - AX0)) * 159);
+    k = clamp(k, 0, 159);
+    const i = k <= 79 ? k : 158 - k;
+    setPair(i);
+  };
+  let dragging = false;
+  arcs.addEventListener('pointerdown', (e) => { dragging = true; arcs.setPointerCapture(e.pointerId); pickFromPointer(e); });
+  arcs.addEventListener('pointermove', (e) => dragging && pickFromPointer(e));
+  arcs.addEventListener('pointerup', () => (dragging = false));
+  setPair(20, false);
+  [pA, pB].forEach((v) => v.addEventListener('loadedmetadata', () => { v.currentTime = (+range.value + 0.5) / FPS; }, { once: true }));
+
+  /* ---------- ablation console ---------- */
+  const forest = $('#forest'), aStrip = $('#ablateStrip'), aDesc = $('#ablateDesc');
+  const XMIN = -0.05, XMAX = 0.24;
+  const px = (v) => ((v - XMIN) / (XMAX - XMIN)) * 100;
+  forest.style.setProperty('--zero', px(0) + '%');
+  const groupsDef = [
+    ['Short walks (pairs up to 9 seconds apart)', ['C8', 'C1', 'C7', 'C3', 'C2', 'C5', 'C9', 'C6', 'C4']],
+    ['Long walks (pairs up to 19 seconds apart)', ['L1', 'L6', 'C10', 'C11']],
+  ];
+  const rows = [];
+  groupsDef.forEach(([title, keys]) => {
+    const g = document.createElement('div'); g.className = 'fgroup';
+    const h = document.createElement('h4'); h.textContent = title; g.appendChild(h);
+    keys.forEach((k) => {
+      const c = C[k];
+      const b = document.createElement('button');
+      b.type = 'button'; b.className = 'frow' + (c.ood ? ' ood' : ''); b.dataset.k = k;
+      b.setAttribute('aria-pressed', 'false');
+      b.setAttribute('aria-label', `${c.name}: ${fmt(c.d)} LPIPS, 95% interval ${fmt(c.ci[0])} to ${fmt(c.ci[1])}`);
+      b.innerHTML = `<span class="name">${c.name}</span><span class="plot"><span class="ci" style="left:${px(c.ci[0])}%;width:${px(c.ci[1]) - px(c.ci[0])}%"></span><span class="dot" style="left:${px(c.d)}%"></span></span><span class="val">${fmt(c.d)}</span>`;
+      b.addEventListener('click', () => selectCond(k));
+      b.addEventListener('mouseenter', () => previewCond(k));
+      b.addEventListener('focus', () => selectCond(k));
+      g.appendChild(b); rows.push(b);
+    });
+    forest.appendChild(g);
+  });
+  forest.addEventListener('mouseleave', () => previewCond(selected));
+  const axis = document.createElement('div'); axis.className = 'axis';
+  axis.innerHTML = `<span class="sp1"></span><span class="ticks">${[0, .05, .10, .15, .20].map((t) => `<span style="left:${px(t)}%">${t === 0 ? '0' : '+' + t.toFixed(2)}</span>`).join('')}</span><span></span>`;
+  forest.appendChild(axis);
+  const note = document.createElement('p'); note.className = 'axis-note';
+  note.textContent = 'Change in mirror error (LPIPS) against the released model, with 95% intervals. Further right means it forgets more. The hollow dot is outside what the model saw in training.';
+  forest.appendChild(note);
+  let selected = 'C1';
+  function previewCond(k) {
+    drawStrip(aStrip, k);
+    const c = C[k];
+    aDesc.innerHTML = `<b>${c.name}.</b> ${c.desc}`;
+  }
+  function selectCond(k) {
+    selected = k;
+    rows.forEach((r) => r.setAttribute('aria-pressed', r.dataset.k === k));
+    previewCond(k);
+  }
+  selectCond('C1');
+
+  /* ---------- findings: postcard meter ---------- */
+  const meter = $('#meter');
+  const meterSets = {
+    short: [['First view only', 57, 'sink', 'up'], ['Look-alike memories', 66, '', 'down'], ['Random memories', 83, '', 'up']],
+    long: [['Random memories', 38, '', 'up'], ['Evenly spaced', 41, '', 'down']],
+  };
+  const pins = {};
+  ['First view only', 'Look-alike memories', 'Random memories', 'Evenly spaced'].forEach((name) => {
+    const p = document.createElement('div'); p.className = 'pin';
+    p.innerHTML = `<label><b class="num"></b>${name}</label>`;
+    meter.appendChild(p); pins[name] = p;
+  });
+  function setMeter(h) {
+    const set = meterSets[h];
+    Object.entries(pins).forEach(([name, p]) => {
+      const it = set.find((s) => s[0] === name);
+      if (!it) { p.style.opacity = 0; return; }
+      p.style.opacity = 1; p.style.left = it[1] + '%';
+      p.className = `pin ${it[2]} ${it[3]}`;
+      p.querySelector('b').textContent = it[1] + '%';
+    });
+    document.querySelectorAll('#meterSeg button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.h === h));
+  }
+  document.querySelectorAll('#meterSeg button').forEach((b) => b.addEventListener('click', () => setMeter(b.dataset.h)));
+  setMeter('short');
+
+  /* ---------- findings: ladder ---------- */
+  (() => {
+    const s = $('#ladder');
+    const exp = ['Camera overlap', 'Look-alike', 'Random', 'None'];
+    const got = [['Camera overlap', '0'], ['Random', '+0.011'], ['Look-alike', '+0.023'], ['None', '+0.067']];
+    const LX = 10, RX = 300, Y0 = 52, DY = 44;
+    el('text', { x: LX, y: 18, 'font-size': 13, fill: css('ink-3') }, s, 'Expected, best first');
+    el('text', { x: RX, y: 18, 'font-size': 13, fill: css('ink-3') }, s, 'Measured');
+    exp.forEach((name, i) => {
+      const j = got.findIndex((g) => g[0] === name);
+      const moved = i !== j;
+      el('path', { d: `M${LX + 130} ${Y0 + i * DY - 5} C ${LX + 200} ${Y0 + i * DY - 5}, ${RX - 60} ${Y0 + j * DY - 5}, ${RX - 10} ${Y0 + j * DY - 5}`, fill: 'none', stroke: moved ? css('blue') : css('muted-mark'), 'stroke-width': moved ? 2.5 : 1.5 }, s);
+      el('text', { x: LX, y: Y0 + i * DY, 'font-size': 15, fill: css('ink') }, s, name);
+    });
+    got.forEach(([name, v], j) => {
+      el('text', { x: RX, y: Y0 + j * DY, 'font-size': 15, fill: css('ink') }, s, name);
+      el('text', { x: 456, y: Y0 + j * DY, 'font-size': 13, 'text-anchor': 'end', fill: css('ink-3'), class: 'num' }, s, v);
+    });
+  })();
+
+  /* ---------- findings: lies vs silence ---------- */
+  (() => {
+    const s = $('#lies');
+    const MAXV = 0.18, BX = 10, BW = 400;
+    const bx = (v) => BX + (v / MAXV) * BW;
+    [['Camera positions removed', .0555, [.0249, .0846], css('ink-3')], ['Camera positions faked', .1402, [.1010, .1778], css('rose')]].forEach(([name, v, ci, col], i) => {
+      const y = 28 + i * 64;
+      el('text', { x: BX, y, 'font-size': 14, fill: css('ink') }, s, name);
+      el('rect', { x: BX, y: y + 10, width: bx(v) - BX, height: 16, rx: 4, fill: col }, s);
+      el('line', { x1: bx(ci[0]), x2: bx(ci[1]), y1: y + 18, y2: y + 18, stroke: css('ink'), 'stroke-width': 1.5, opacity: .55 }, s);
+      el('text', { x: bx(ci[1]) + 8, y: y + 23, 'font-size': 13, fill: css('ink-2'), class: 'num' }, s, fmt(v));
+    });
+    el('text', { x: BX, y: 162, 'font-size': 13, fill: css('ink-3') }, s, '2.5× worse, with SSIM falling from 0.57 to 0.35');
+  })();
+
+  /* ---------- findings: distance chart ---------- */
+  (() => {
+    const s = $('#dist'), wrap = $('#distWrap');
+    const L = 44, R = 330, T = 14, B = 228;
+    const xs = (v) => L + (v / 320) * (R - L), ys = (v) => B - ((v - 0.1) / (0.75 - 0.1)) * (B - T);
+    el('rect', { x: xs(0), y: T, width: xs(16) - xs(0), height: B - T, fill: css('shade') }, s);
+    el('text', { x: xs(16) + 4, y: T + 30, 'font-size': 11, fill: css('ink-3') }, s, 'short-term window');
+    [0.2, 0.4, 0.6].forEach((v) => {
+      el('line', { x1: L, x2: R, y1: ys(v), y2: ys(v), stroke: css('rule'), 'stroke-width': 1 }, s);
+      el('text', { x: L - 8, y: ys(v) + 4, 'font-size': 12, 'text-anchor': 'end', fill: css('ink-3'), class: 'num' }, s, v.toFixed(1));
+    });
+    [0, 100, 200, 300].forEach((v) => el('text', { x: xs(v), y: B + 18, 'font-size': 12, 'text-anchor': 'middle', fill: css('ink-3'), class: 'num' }, s, v));
+    el('line', { x1: L, x2: R, y1: B, y2: B, stroke: css('ink-3'), 'stroke-width': 1 }, s);
+    el('text', { x: (L + R) / 2, y: B + 38, 'font-size': 12, 'text-anchor': 'middle', fill: css('ink-3') }, s, 'frames apart');
+    el('text', { x: 0, y: T - 2, 'font-size': 12, fill: css('ink-3') }, s, 'mirror error');
+    const series = [['C0', 'Released', css('blue')], ['C6', 'Random', css('amber')], ['C1', 'No long-term', css('rose')]];
+    series.forEach(([k, name, col]) => {
+      const pts = DATA.lh[k];
+      el('path', { d: pts.map((p, i) => `${i ? 'L' : 'M'}${xs(p[0]).toFixed(1)} ${ys(p[1]).toFixed(1)}`).join(' '), fill: 'none', stroke: col, 'stroke-width': 2, 'stroke-linejoin': 'round' }, s);
+      const last = pts[pts.length - 1];
+      el('text', { x: xs(last[0]) + 8, y: ys(last[1]) + 4, 'font-size': 13, fill: css('ink') }, s, name);
+      el('circle', { cx: xs(last[0]), cy: ys(last[1]), r: 3.5, fill: col }, s);
+    });
+    // hover crosshair
+    const cross = el('line', { y1: T, y2: B, stroke: css('ink-3'), 'stroke-width': 1, opacity: 0 }, s);
+    const dots = series.map(([, , col]) => el('circle', { r: 5, fill: col, stroke: css('surface'), 'stroke-width': 2, opacity: 0 }, s));
+    const tip = document.createElement('div'); tip.className = 'chart-tip'; wrap.appendChild(tip);
+    const hit = el('rect', { x: L, y: T, width: R - L, height: B - T, fill: 'transparent' }, s);
+    const show = (ev) => {
+      const r = s.getBoundingClientRect();
+      const vx = ((ev.clientX - r.left) / r.width) * 460;
+      const pts0 = DATA.lh.C0;
+      let idx = 0, best = 1e9;
+      pts0.forEach((p, i) => { const d = Math.abs(xs(p[0]) - vx); if (d < best) { best = d; idx = i; } });
+      const sep = pts0[idx][0], X = xs(sep);
+      cross.setAttribute('x1', X); cross.setAttribute('x2', X); cross.setAttribute('opacity', .7);
+      series.forEach(([k], i) => { const p = DATA.lh[k][idx]; dots[i].setAttribute('cx', X); dots[i].setAttribute('cy', ys(p[1])); dots[i].setAttribute('opacity', 1); });
+      tip.innerHTML = `<b class="num">${sep} frames apart</b><br>` + series.map(([k, name, col]) => `<i style="background:${col}"></i>${name} <span class="num">${DATA.lh[k][idx][1].toFixed(3)}</span>`).join('<br>');
+      tip.style.left = (X / 460) * r.width + 'px';
+      tip.style.top = (ys(DATA.lh.C0[idx][1]) / 270) * r.height + 'px';
+      tip.classList.add('on');
+    };
+    const hide = () => { cross.setAttribute('opacity', 0); dots.forEach((d) => d.setAttribute('opacity', 0)); tip.classList.remove('on'); };
+    hit.addEventListener('pointermove', show); hit.addEventListener('pointerleave', hide);
+  })();
+
+  /* ---------- numbers table ---------- */
+  (() => {
+    const tb = document.querySelector('#numTable tbody');
+    ['C1', 'C2', 'C3', 'C4', 'C5', 'C6', 'C7', 'C8', 'C9', 'L1', 'L6', 'C10', 'C11'].forEach((k) => {
+      const c = C[k];
+      const tr = document.createElement('tr');
+      tr.innerHTML = `<td>${c.name}${c.ood ? ' (outside training)' : ''}</td><td>${c.h === 'long' ? 'Long' : 'Short'}</td><td class="num">${fmt(c.d, c.h === 'long' ? 3 : 4)}</td><td class="num">${fmt(c.ci[0], c.h === 'long' ? 3 : 4)} to ${fmt(c.ci[1], c.h === 'long' ? 3 : 4)}</td>`;
+      tb.appendChild(tr);
+    });
+  })();
+
+  /* ---------- copy bibtex ---------- */
+  $('#copyBib').addEventListener('click', async (e) => {
+    try { await navigator.clipboard.writeText($('#bib').textContent); e.target.textContent = 'Copied'; }
+    catch { e.target.textContent = 'Select the text below to copy'; }
+    setTimeout(() => (e.target.textContent = 'Copy BibTeX'), 2000);
+  });
+})();
+</script>
+</body>
+</html>

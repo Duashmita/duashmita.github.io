@@ -19,6 +19,10 @@ const publications: Publication[] = [
     year: "2026",
     summary:
       "Inference-time ablation of the memory stack of an interactive video world model (Matrix-Game 3.0), scored by a palindromic mirror test of long-horizon spatial consistency. Most consistency comes from short-term context plus one pinned frame, and eight retrieval slots beat the shipped five.",
+    links: [
+      { label: "visual explainer", href: "https://duashmita.github.io/world-model-memory/" },
+      { label: "pdf", href: "https://duashmita.github.io/world-model-memory/Dua_2026_What_Does_a_World_Model_Remember.pdf" },
+    ],
   },
   {
     title: "Engram: Personality-Parameterized Schema Memory for NPC Cognitive Diversity",

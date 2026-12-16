@@ -64,7 +64,7 @@ const projectsData: ProjectData[] = [
     title: "Where Do Prompt Words Act in a Diffusion Model?",
     description: "Interpretability probe of Qwen-Image: how prompt tokens steer attention and denoising, and whether noise words create real visual diversity",
     bulletPoints: [
-      "Ran the interpretability experiments: per-layer attention to each part of the prompt and per-step denoising trajectories in open-weight Qwen-Image",
+      "Ran the interpretability experiments: attention to each part of the prompt and denoising trajectories across all 8 steps of open-weight Qwen-Image",
       "Early tokens dominate: the priming phrase rises to 46% of attention while topic words fall to 16%",
       "Noise words split denoising trajectories within the first 2 of 8 steps, about half the effect of a seed change",
       "Noise injected straight into the image prompt is mostly absorbed (DINOv2: wedding dress 0.27 vs 0.28); variety has to start upstream, in a language-model rewrite",
@@ -76,7 +76,7 @@ const projectsData: ProjectData[] = [
     association: "CMPM 280G graduate seminar, UC Santa Cruz",
     date: "Fall 2026",
     images: [qwenAttention, qwenDiversity, qwenGrid],
-    link: "#",
+    link: "https://duashmita.github.io/qwen-image-interp/",
     github: "#",
   },
   {

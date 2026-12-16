@@ -17,7 +17,13 @@ const BlogPreview = () => {
           {posts.map((post, i) => (
             <Link
               key={post.slug}
-              to={`/blog/${post.slug}`}
+              to={post.url ? "#" : `/blog/${post.slug}`}
+              onClick={(e) => {
+                if (post.url) {
+                  e.preventDefault();
+                  window.location.href = post.url;
+                }
+              }}
               className={`glass-card card-hover rounded-xl p-6 md:p-7 group block scroll-reveal reveal-delay-${i + 1}`}
             >
               <div className="flex items-center gap-2 mb-3 text-primary">

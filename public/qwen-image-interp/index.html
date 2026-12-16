@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Where Do Prompt Words Act in a Diffusion Model? | Ashmita Dua</title>
+<meta name="description" content="An interpretability probe of Qwen-Image: how prompt tokens steer attention and denoising, and whether random noise words create real visual diversity.">
+<style>
+:root{--bg:#0f1218;--panel:#171b23;--ink:#e8eaf0;--mute:#9aa3b2;--line:#2a3040;--pink:#e5739a;--blue:#8fa4f0;--gold:#f2c94c;--orange:#e9a24d;--gray:#a7adb9}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:900px;margin:0 auto;padding:56px 22px 90px}
+.eyebrow{font:12px/1 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--gold)}
+h1{font-size:clamp(30px,5vw,46px);line-height:1.12;margin:14px 0 12px;letter-spacing:-.01em}
+h2{font-size:24px;margin:64px 0 10px;letter-spacing:-.005em}
+h2 .n{font:13px ui-monospace,Menlo,monospace;color:var(--gold);margin-right:10px;vertical-align:3px}
+h3{font-size:17px;margin:26px 0 6px}
+p{margin:10px 0}
+.lede{font-size:19px;color:#cfd4de}
+.meta{color:var(--mute);font-size:14px;margin-top:16px}
+.meta b{color:var(--ink);font-weight:600}
+a{color:var(--blue)}
+.tldr{margin:34px 0 0;display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+.card .big{font-size:30px;font-weight:700;line-height:1.1}
+.card .lbl{color:var(--mute);font-size:14px;margin-top:6px}
+figure{margin:22px 0;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;overflow:hidden}
+figure img{display:block;width:100%;height:auto;border-radius:8px}
+figcaption{color:var(--mute);font-size:14px;margin-top:10px}
+.pipeline{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:18px 0}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:14px}
+.box b{display:block;font-size:15px}
+.box.hl{border-color:var(--gold)}
+.arrow{color:var(--mute)}
+.routes{display:grid;gap:6px}
+ol.steps{padding-left:22px}
+ol.steps li{margin:6px 0}
+.chip{display:inline-block;font:12px ui-monospace,Menlo,monospace;background:#232838;border:1px solid var(--line);border-radius:6px;padding:1px 7px;color:#cfd4de}
+.prompt{font:14px/1.6 ui-monospace,Menlo,monospace;background:#0b0e13;border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin:12px 0;color:#cfd4de}
+.prompt .pr{color:var(--pink)} .prompt .tp{color:var(--blue)} .prompt .st{color:var(--orange)} .prompt .tm{color:#6b7385}
+.bars{margin:8px 0 4px}
+.bar-row{display:grid;grid-template-columns:150px 1fr;align-items:center;gap:10px;margin:7px 0;font-size:14px}
+.bar-row .name{color:#cfd4de}
+.track{position:relative;height:16px}
+.fill{height:16px;border-radius:4px;display:flex;align-items:center;justify-content:flex-end;padding-right:6px;font:600 12px ui-monospace,Menlo,monospace;color:#0f1218;min-width:44px}
+.pair{display:grid;gap:3px}
+.legend{display:flex;gap:16px;font-size:13px;color:var(--mute);margin:8px 0 0;flex-wrap:wrap}
+.sw{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:6px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.find{border-left:3px solid var(--gold);padding:4px 0 4px 16px;margin:18px 0}
+.find b{color:var(--gold)}
+.note{background:#151a12;border:1px solid #2f3a24;border-radius:12px;padding:14px 16px;color:#cfd8c4;font-size:15px}
+table{width:100%;border-collapse:collapse;font-size:14px;margin:12px 0}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line)}
+th{color:var(--mute);font-weight:600}
+.tabs{display:flex;gap:8px;margin:10px 0}
+.tabs button{background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:6px 12px;font:inherit;font-size:14px;cursor:pointer}
+.tabs button.on{border-color:var(--gold);color:var(--gold)}
+footer{margin-top:70px;color:var(--mute);font-size:14px;border-top:1px solid var(--line);padding-top:18px}
+@media (max-width:720px){.tldr,.two{grid-template-columns:1fr}.bar-row{grid-template-columns:110px 1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<div class="eyebrow">Interpretability probe · Qwen-Image · Fall 2026</div>
+<h1>Where do prompt words act in a diffusion model?</h1>
+<p class="lede">We slipped random "noise" words into image prompts and watched what an open-weight text-to-image model did with them: which words it paid attention to, when in the denoising process the picture got decided, and whether the noise actually made the images more varied.</p>
+<p class="meta"><b>Ashmita Dua</b>, Jenalee Nguyen, Naharin · CMPM 280G graduate seminar (design probe), UC Santa Cruz · presented Dec 4, 2026<br>My part: ran the mechanistic experiments, the demo runs and the data analysis and interpretation.</p>
+
+<div class="tldr">
+  <div class="card"><div class="big" style="color:var(--pink)">46%</div><div class="lbl">of attention goes to the priming phrase at the front of the prompt by the last step. Topic words fall to 16%.</div></div>
+  <div class="card"><div class="big" style="color:var(--gold)">2 of 8</div><div class="lbl">denoising steps: when noisy and clean prompts split apart. The image is mostly decided early.</div></div>
+  <div class="card"><div class="big" style="color:var(--blue)">0.27 → 0.28</div><div class="lbl">DINOv2 diversity for "wedding dress" with noise injected straight into the prompt. Barely moves.</div></div>
+</div>
+
+<h2><span class="n">01</span>The question</h2>
+<p>Image models get prompts full of extra words, and some products deliberately inject random words to make outputs more varied. A recent text-side paper, <a href="https://arxiv.org/abs/2603.19519">Inducing Sustained Creativity and Diversity in Large Language Models</a> (Luo, King, Puett and Smith, 2026), does this by prefixing prompts with a priming phrase built from a random noun. We asked what happens when the same trick is pointed at a diffusion model, and opened up the model to see why.</p>
+<table>
+<tr><th>RQ</th><th>Question</th></tr>
+<tr><td><span class="chip">RQ1 · Syntax</span></td><td>Which part of speech drives the most visual drift?</td></tr>
+<tr><td><span class="chip">RQ2 · Position</span></td><td>Does token position govern subject and mood? A visual version of "lost in the middle".</td></tr>
+<tr><td><span class="chip">RQ3 · Priming</span></td><td>Does random lexical noise create visual diversity, injected directly vs. routed through a language model?</td></tr>
+<tr><td><span class="chip">RQ4 · Mechanism</span></td><td>When, and where, does a token exert influence? Denoising trajectories and cross-attention in an open-weight model.</td></tr>
+</table>
+<p>This probe answers RQ3 and RQ4. RQ1 and RQ2 are next (see the end).</p>
+
+<h2><span class="n">02</span>Setup</h2>
+<p>An earlier round used closed models (Nano Banana Pro and Gemini image models). They quietly ignored the noise words, and we could only see their outputs. So we switched to open weights, where we can read activations and attention.</p>
+<div class="pipeline">
+  <div class="box"><b>Topic</b>"a wedding dress"</div>
+  <div class="arrow">→</div>
+  <div class="routes">
+    <div class="box"><b>No language model</b>topic sent as-is (baseline)</div>
+    <div class="box"><b>GLM-4-9B</b>writes a description</div>
+    <div class="box"><b>Olmo-3-7B</b>writes a description</div>
+    <div class="box"><b>Qwen3-VL-8B</b>writes a description</div>
+  </div>
+  <div class="arrow">→</div>
+  <div class="box hl"><b>Qwen-Image-2.1-Turbo</b>7B diffusion · 8 steps · 1024 px<br>we read activations inside every model</div>
+</div>
+<ol class="steps">
+  <li><b>4 topics:</b> wedding dress, fantasy creature, chair, battlefield.</li>
+  <li><b>4 routes</b> per topic: straight to the image model, or through one of three small LLMs that writes a description first.</li>
+  <li><b>Clean vs. noise</b> for every route. Noise = a priming phrase <span class="chip">Related to NOUN.</span> plus a random 3-letter stem.</li>
+  <li><b>6 samples each with fixed seeds</b>, so within a clean/noise pair only the prompt differs (seed 1000 for the grid below).</li>
+  <li><b>Last-layer activations</b> of the LLMs for every description.</li>
+  <li><b>All 8 denoising steps recorded</b>, plus which prompt words each image region attends to.</li>
+</ol>
+<div class="prompt"><span class="tm">[template]</span> <span class="pr">Related to city.</span> An image of <span class="tp">a wedding dress</span>. <span class="st">Exe</span> <span class="tm">[template]</span><br><span class="tm">priming phrase · topic words · stem</span></div>
+<p style="color:var(--mute);font-size:15px">Scale: 192 images, 144 descriptions, 57 minutes on one H100, $1.04 of GPU time.</p>
+
+<figure>
+  <img src="qwen-image-grid.jpg" alt="Grid of Qwen-Image generations: four topics by four routes, clean and noise-word versions side by side">
+  <figcaption>Every image from one seed (1000), first of 6 draws per cell. Left of each pair: clean prompt. Right: with noise words. Note how little the no-language-model column changes, and how Olmo's noisy "wedding dress" turned into a swirl pastry.</figcaption>
+</figure>
+
+<h2><span class="n">03</span>Finding 1: noise injected straight into the prompt is mostly absorbed</h2>
+<p>We measured how far apart the images are from each other in two image-embedding spaces (DINOv2 and CLIP). Bigger distance = more varied set. The question is whether swapping noise words varies the images more than just changing the seed does.</p>
+<div class="tabs" id="embtabs"><button class="on" data-k="dino">DINOv2</button><button data-k="clip">CLIP</button></div>
+<div class="bars" id="embbars"></div>
+<div class="legend"><span><span class="sw" style="background:var(--blue)"></span>varied seeds</span><span><span class="sw" style="background:var(--pink)"></span>varied noise words</span></div>
+<div class="find"><b>Read:</b> for a concrete subject like a wedding dress, noise words do about as much as a new seed (0.27 vs 0.28 in DINOv2). Open-ended scenes are where noise bites: battlefield jumps from 0.33 to 0.83. Injected straight in, distractor tokens get suppressed or tucked into the background, like the coffee flask that showed up on the sand in an earlier beach prompt.</div>
+
+<h2><span class="n">04</span>Finding 2: real variety starts in text</h2>
+<p>When a small LLM rewrites the prompt first, the noise has something to work on. We measured how different the 6 descriptions per topic are from each other (mean pairwise Jaccard distance of their word sets, averaged over 4 topics; higher = less overlap).</p>
+<div class="bars" id="jacbars"></div>
+<div class="legend"><span><span class="sw" style="background:var(--blue)"></span>clean</span><span><span class="sw" style="background:var(--pink)"></span>with noise words</span></div>
+<div class="two">
+  <figure><img src="qwen-slm-space.jpg" alt="2D projection of last-layer description vectors for each language model, clean vs noise"><figcaption>Average last-layer vectors of the descriptions. Noise (pink) spreads the descriptions out more than clean (blue) for every LLM.</figcaption></figure>
+  <div>
+    <div class="find"><b>Read:</b> every model writes more varied descriptions with noise (Qwen3-VL 0.801 → 0.884). That matches the RD paper: diversity has to originate upstream, in text.</div>
+    <div class="find"><b>The cost:</b> some noisy routes drift off-topic. Olmo's wedding dress became a pastry. Diversity without a fidelity check is not free.</div>
+  </div>
+</div>
+
+<h2><span class="n">05</span>Finding 3: the model listens to the start of the prompt</h2>
+<p>Inside Qwen-Image we tracked what share of attention each group of prompt tokens receives at each of the 8 denoising steps (σ falls from 1.00 to 0.41 as the image sharpens).</p>
+<figure>
+  <img src="qwen-attention-chart.jpg" alt="Line chart: share of attention per token group across 8 denoising steps. Priming phrase rises from about 38% to 46%, other prompt words about 35%, topic words fall from about 24% to 16%, stem about 3%">
+  <figcaption>Share of attention by token group across denoising steps, for the example prompt above.</figcaption>
+</figure>
+<div class="find"><b>Read:</b> the priming phrase, which sits first, takes the largest share and keeps growing (about 38% → 46%), while the actual topic words fade (about 24% → 16%). The random stem gets almost nothing (about 3%). Early tokens dominate, a visual cousin of "lost in the middle".</div>
+<div class="find"><b>When it matters:</b> noise splits the denoising trajectory from its clean twin within the first 2 of 8 steps, roughly half the size of a seed change. After that, the layout is mostly set and later steps refine detail.</div>
+
+<h2><span class="n">06</span>What it means</h2>
+<div class="card" style="margin-top:12px">
+<p style="margin-top:0"><b>Noise only creates real variety when it passes through language first.</b> Put straight into the image prompt, the diffusion model largely ignores it. The prefix position is where influence lives, which supports putting priming text at the start, and the window to steer an image is the first couple of denoising steps.</p>
+<p style="margin-bottom:0">For interpretability, the useful part is the method: fixed seeds make clean/noise pairs directly comparable, so attention shares and trajectory splits can be attributed to specific tokens instead of sampling noise.</p>
+</div>
+
+<h2><span class="n">07</span>Limits and next steps</h2>
+<ul>
+  <li><b>Small sample.</b> 4 topics, 6 draws, one image model. The battlefield jump could be a one-off; next is more topics, seeds and image models.</li>
+  <li><b>Fidelity vs. diversity.</b> Score topic faithfulness (CLIP-to-topic plus human ratings) next to diversity, so off-topic drift does not count as "variety".</li>
+  <li><b>Position and syntax (RQ1, RQ2).</b> Move the noise word to the middle and end, swap parts of speech, and track attention and representations through the layers.</li>
+  <li><b>Attention is one window.</b> Attention share shows where the model looks, not proof of what it uses. Activation patching on the text tokens would test that causally.</li>
+</ul>
+
+<footer>
+Ashmita Dua · <a href="https://duashmita.github.io">duashmita.github.io</a> · Team: Ashmita Dua (mechanistic experiments, demo runs, analysis and interpretation, slides), Jenalee Nguyen (project direction, research space, diversity testing, demo runs, slides), Naharin. Course: CMPM 280G, UC Santa Cruz, Fall 2026.
+</footer>
+</div>
+<script>
+const emb={dino:[["Wedding dress",.27,.28],["Fantasy creature",.76,.80],["Chair",.50,.53],["Battlefield",.33,.83]],
+           clip:[["Wedding dress",.20,.13],["Fantasy creature",.32,.33],["Chair",.17,.20],["Battlefield",.15,.43]]};
+const jac=[["GLM-4-9B",.860,.914],["Olmo-3-7B",.836,.880],["Qwen3-VL-8B",.801,.884]];
+function render(el,rows,max,dec){
+  el.innerHTML=rows.map(([n,a,b])=>`<div class="bar-row"><div class="name">${n}</div><div class="pair">
+   <div class="track"><div class="fill" style="width:${a/max*100}%;background:var(--blue)">${a.toFixed(dec)}</div></div>
+   <div class="track"><div class="fill" style="width:${b/max*100}%;background:var(--pink)">${b.toFixed(dec)}</div></div></div></div>`).join("");
+}
+const eb=document.getElementById("embbars");
+render(eb,emb.dino,1,2);
+document.querySelectorAll("#embtabs button").forEach(btn=>btn.onclick=()=>{
+  document.querySelectorAll("#embtabs button").forEach(b=>b.classList.remove("on"));btn.classList.add("on");
+  render(eb,emb[btn.dataset.k],btn.dataset.k==="dino"?1:.6,2);
+});
+render(document.getElementById("jacbars"),jac,1,3);
+</script>
+</body>
+</html>

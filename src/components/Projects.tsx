@@ -80,7 +80,6 @@ const projects: Project[] = [
     skills: "Interpretability + Diffusion Models + Embedding Analysis",
     date: "Fall 2026 · CMPM 280G",
     badge: "Interpretability probe",
-    liveUrl: "https://duashmita.github.io/qwen-image-interp/",
     sections: [
       {
         image: qwenGrid,

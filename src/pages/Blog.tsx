@@ -62,10 +62,17 @@ const Blog = () => {
                       </div>
                     </div>
                     <Button asChild variant="ghost" className="group/btn shrink-0 hover-scale">
-                      <Link to={`/blog/${post.slug}`} aria-label={`Read more: ${post.title}`}>
-                        read more
-                        <ArrowRight className="h-4 w-4 ml-2 transition-transform group-hover/btn:translate-x-1" />
-                      </Link>
+                      {post.url ? (
+                        <a href={post.url} aria-label={`Read more: ${post.title}`}>
+                          read more
+                          <ArrowRight className="h-4 w-4 ml-2 transition-transform group-hover/btn:translate-x-1" />
+                        </a>
+                      ) : (
+                        <Link to={`/blog/${post.slug}`} aria-label={`Read more: ${post.title}`}>
+                          read more
+                          <ArrowRight className="h-4 w-4 ml-2 transition-transform group-hover/btn:translate-x-1" />
+                        </Link>
+                      )}
                     </Button>
                   </div>
                 </CardHeader>

@@ -76,10 +76,11 @@ const projects: Project[] = [
   },
   {
     title: "Where do prompt words act in a diffusion model?",
-    slogan: "Tracing token influence through Qwen-Image's attention layers and denoising steps",
+    slogan: "Tracing token influence through Qwen-Image's attention and denoising steps",
     skills: "Interpretability + Diffusion Models + Embedding Analysis",
     date: "Fall 2026 · CMPM 280G",
     badge: "Interpretability probe",
+    liveUrl: "https://duashmita.github.io/qwen-image-interp/",
     sections: [
       {
         image: qwenGrid,
@@ -95,7 +96,7 @@ const projects: Project[] = [
         label: "approach",
         figure: true,
         description:
-          "I ran the interpretability side: how much attention each part of the prompt gets through the layers of open-weight Qwen-Image, and where the denoising trajectories of clean and noisy prompts split apart. Image diversity was scored with DINOv2 and CLIP distances.",
+          "I ran the interpretability side: how much attention each part of the prompt gets at each denoising step of open-weight Qwen-Image, and where the denoising trajectories of clean and noisy prompts split apart. Image diversity was scored with DINOv2 and CLIP distances.",
       },
       {
         image: qwenDiversity,

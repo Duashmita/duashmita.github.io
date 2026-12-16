@@ -76,7 +76,7 @@ const projectsData: ProjectData[] = [
     association: "CMPM 280G graduate seminar, UC Santa Cruz",
     date: "Fall 2026",
     images: [qwenAttention, qwenDiversity, qwenGrid],
-    link: "https://duashmita.github.io/qwen-image-interp/",
+    link: "#",
     github: "#",
   },
   {

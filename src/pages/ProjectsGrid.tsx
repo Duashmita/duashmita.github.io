@@ -20,6 +20,9 @@ import mg3Mirror from "@/assets/mg3/mirror-pair.png";
 import mg3Curves from "@/assets/mg3/separation-curves.png";
 import mg3Forest from "@/assets/mg3/ablation-forest.png";
 import engramOcean from "@/assets/engram/engram-1.png";
+import qwenGrid from "@/assets/qwen-image/qwen-image-grid.jpg";
+import qwenDiversity from "@/assets/qwen-image/qwen-diversity.jpg";
+import qwenAttention from "@/assets/qwen-image/qwen-attention.jpg";
 import engramSystem from "@/assets/engram/engram-4.png";
 import engramSession from "@/assets/engram/engram-2.png";
 
@@ -55,6 +58,25 @@ const projectsData: ProjectData[] = [
     date: "2026",
     images: [mg3Mirror, mg3Curves, mg3Forest],
     link: "https://duashmita.github.io/world-model-memory/",
+    github: "#",
+  },
+  {
+    title: "Where Do Prompt Words Act in a Diffusion Model?",
+    description: "Interpretability probe of Qwen-Image: how prompt tokens steer attention and denoising, and whether noise words create real visual diversity",
+    bulletPoints: [
+      "Ran the interpretability experiments: per-layer attention to each part of the prompt and per-step denoising trajectories in open-weight Qwen-Image",
+      "Early tokens dominate: the priming phrase rises to 46% of attention while topic words fall to 16%",
+      "Noise words split denoising trajectories within the first 2 of 8 steps, about half the effect of a seed change",
+      "Noise injected straight into the image prompt is mostly absorbed (DINOv2: wedding dress 0.27 vs 0.28); variety has to start upstream, in a language-model rewrite",
+      "Measured image diversity with DINOv2 and CLIP embedding distances across seeds and noise conditions",
+    ],
+    tags: ["Interpretability", "Diffusion Models", "Evaluation"],
+    techStack: ["Python", "PyTorch", "Qwen-Image", "DINOv2", "CLIP"],
+    contributors: ["Ashmita Dua", "Jenalee Nguyen", "Naharin"],
+    association: "CMPM 280G graduate seminar, UC Santa Cruz",
+    date: "Fall 2026",
+    images: [qwenAttention, qwenDiversity, qwenGrid],
+    link: "#",
     github: "#",
   },
   {

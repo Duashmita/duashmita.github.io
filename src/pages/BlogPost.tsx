@@ -100,9 +100,19 @@ const BlogPostPage = () => {
 
           <section className="prose prose-invert max-w-none space-y-6">
             {post.content.split("\n\n").map((paragraph, idx) => (
-              <p key={idx} className="text-muted-foreground leading-relaxed">
-                {paragraph}
-              </p>
+              <div key={idx} className="space-y-6">
+                <p className="text-muted-foreground leading-relaxed">{paragraph}</p>
+                {post.figures
+                  ?.filter((f) => f.after === idx)
+                  .map((f) => (
+                    <figure key={f.src} className="not-prose my-8">
+                      <img src={f.src} alt={f.alt} loading="lazy" className="w-full rounded-xl border border-border" />
+                      {f.caption && (
+                        <figcaption className="mt-2 text-sm text-muted-foreground font-mono">{f.caption}</figcaption>
+                      )}
+                    </figure>
+                  ))}
+              </div>
             ))}
           </section>
         </article>

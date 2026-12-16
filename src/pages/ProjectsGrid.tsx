@@ -38,6 +38,8 @@ interface ProjectData {
   images: string[];
   pdfUrl?: string;
   link: string;
+  /** button text for link; defaults to "live demo" */
+  linkLabel?: string;
   github: string;
 }
 
@@ -76,7 +78,8 @@ const projectsData: ProjectData[] = [
     association: "CMPM 280G graduate seminar, UC Santa Cruz",
     date: "Fall 2026",
     images: [qwenAttention, qwenDiversity, qwenGrid],
-    link: "#",
+    link: "https://duashmita.github.io/qwen-image-interp/",
+    linkLabel: "read the blog",
     github: "#",
   },
   {
@@ -451,7 +454,7 @@ const ProjectModal = ({ project, onClose }: { project: ProjectData; onClose: () 
                   className="flex items-center gap-2 font-medium bg-primary text-primary-foreground px-4 py-2 rounded-md hover:bg-primary/90 transition-colors"
                 >
                   <ExternalLink size={18} />
-                  <span>live demo</span>
+                  <span>{project.linkLabel ?? "live demo"}</span>
                 </a>
               )}
             </div>
@@ -523,7 +526,7 @@ const ProjectsGrid = () => {
                     {project.link && project.link !== "#" && (
                       <span className="flex items-center gap-1.5 text-sm font-medium bg-primary text-primary-foreground px-3 py-1.5 rounded-md">
                         <ExternalLink size={16} />
-                        live demo
+                        {project.linkLabel ?? "live demo"}
                       </span>
                     )}
                     {project.pdfUrl && (

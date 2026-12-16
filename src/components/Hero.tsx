@@ -48,9 +48,9 @@ const Hero = () => (
               game worlds that feel alive.
             </p>
             <p className="text-xs md:text-sm text-primary-foreground/55 font-mono tracking-wide">
-              <span style={{ color: "hsl(var(--accent))" }}>play</span> ·{" "}
-              <span style={{ color: "hsl(var(--accent))" }}>cognition</span> ·{" "}
-              <span style={{ color: "hsl(var(--accent))" }}>machine reasoning</span>
+              <span style={{ color: "hsl(var(--accent))" }}>world models</span> ·{" "}
+              <span style={{ color: "hsl(var(--accent))" }}>memory</span> ·{" "}
+              <span style={{ color: "hsl(var(--accent))" }}>cognition</span>
             </p>
           </div>
 

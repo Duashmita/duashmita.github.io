@@ -7,10 +7,15 @@ import { blogPosts } from "@/data/blogPosts";
 import { useSeo } from "@/hooks/use-seo";
 import { Calendar, Clock, ArrowLeft } from "lucide-react";
 import { Link, useParams } from "react-router-dom";
+import { useEffect } from "react";
 
 const BlogPostPage = () => {
   const { slug } = useParams();
   const post = blogPosts.find((p) => p.slug === slug);
+
+  useEffect(() => {
+    if (post?.url) window.location.replace(post.url);
+  }, [post]);
 
   useSeo({
     title: post ? `${post.title} | Blog` : "Blog post not found | Blog",
@@ -100,19 +105,9 @@ const BlogPostPage = () => {
 
           <section className="prose prose-invert max-w-none space-y-6">
             {post.content.split("\n\n").map((paragraph, idx) => (
-              <div key={idx} className="space-y-6">
-                <p className="text-muted-foreground leading-relaxed">{paragraph}</p>
-                {post.figures
-                  ?.filter((f) => f.after === idx)
-                  .map((f) => (
-                    <figure key={f.src} className="not-prose my-8">
-                      <img src={f.src} alt={f.alt} loading="lazy" className="w-full rounded-xl border border-border" />
-                      {f.caption && (
-                        <figcaption className="mt-2 text-sm text-muted-foreground font-mono">{f.caption}</figcaption>
-                      )}
-                    </figure>
-                  ))}
-              </div>
+              <p key={idx} className="text-muted-foreground leading-relaxed">
+                {paragraph}
+              </p>
             ))}
           </section>
         </article>

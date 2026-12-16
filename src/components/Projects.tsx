@@ -6,6 +6,11 @@ import mg3Mirror     from "@/assets/mg3/mirror-pair.png";
 import mg3Curves     from "@/assets/mg3/separation-curves.png";
 import mg3Forest     from "@/assets/mg3/ablation-forest.png";
 
+// Qwen-Image interpretability
+import qwenGrid      from "@/assets/qwen-image/qwen-image-grid.jpg";
+import qwenDiversity from "@/assets/qwen-image/qwen-diversity.jpg";
+import qwenAttention from "@/assets/qwen-image/qwen-attention.jpg";
+
 // Pewter
 import pewterMain     from "@/assets/pewter-main.png";
 import pewterDiagram  from "@/assets/pewter-diagram.png";
@@ -66,6 +71,39 @@ const projects: Project[] = [
         figure: true,
         description:
           "Removing the bank costs +0.067 LPIPS, the most reliable effect measured. But random slots recover 83% of its value and the pinned sink alone 57%, and 8 retrieval slots beat the shipped 5. What the model mostly remembers is its last sixteen frames, plus a postcard of home.",
+      },
+    ],
+  },
+  {
+    title: "Where do prompt words act in a diffusion model?",
+    slogan: "Tracing token influence through Qwen-Image's attention layers and denoising steps",
+    skills: "Interpretability + Diffusion Models + Embedding Analysis",
+    date: "Fall 2026 · CMPM 280G",
+    badge: "Interpretability probe",
+    sections: [
+      {
+        image: qwenGrid,
+        imageAlt: "Grid of Qwen-Image generations for four topics, clean prompts next to prompts with noise words",
+        label: "problem",
+        figure: true,
+        description:
+          "Text-to-image prompts are full of extra words. Which ones actually steer the picture? We mixed random noise words into prompts (wedding dress, fantasy creature, chair, battlefield), either straight into the image prompt or through a small language model rewrite, with the seed held fixed.",
+      },
+      {
+        image: qwenAttention,
+        imageAlt: "Share of attention to the priming phrase, stem, topic words and other words across denoising steps",
+        label: "approach",
+        figure: true,
+        description:
+          "I ran the interpretability side: how much attention each part of the prompt gets through the layers of open-weight Qwen-Image, and where the denoising trajectories of clean and noisy prompts split apart. Image diversity was scored with DINOv2 and CLIP distances.",
+      },
+      {
+        image: qwenDiversity,
+        imageAlt: "DINOv2 and CLIP distances between images for varied seeds versus varied noise words",
+        label: "result",
+        figure: true,
+        description:
+          "Early tokens win: the priming phrase rises to 46% of attention while topic words fall to 16%, and the image mostly takes shape in the first 2 of 8 steps. Noise injected straight into the prompt is mostly absorbed (DINOv2: wedding dress 0.27 vs 0.28), so real variety has to start upstream, in text.",
       },
     ],
   },

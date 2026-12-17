@@ -1,0 +1,543 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>One Sim, Three Art Styles | Ashmita Dua</title>
+<meta name="claude:search" content="A dark blog post with a frame explorer for a 10-second physics simulation of a running character, restyled three ways (photoreal, anime, claymation) by a neural renderer. Drag a wipe across any two of six passes (raw, depth, instance ids and three styles), step through all 240 frames, browse the reference images each style was built from, and read flicker charts and cost. Similar to a before and after image comparison slider.">
+<meta name="description" content="A greybox physics sim of one running character, repainted frame by frame in three art styles by RobotDLSS. Frame explorer, reference images, flicker measurements and cost.">
+<meta property="og:title" content="One sim, three art styles">
+<meta property="og:description" content="A greybox physics sim repainted frame by frame in three art styles by a neural renderer, with a frame-by-frame explorer.">
+<meta property="og:image" content="media/cover.jpg">
+<meta property="og:type" content="article">
+<style>
+/* Same palette and type as the other posts on duashmita.github.io (see /qwen-image-interp/).
+   Series colours for the three styles were checked for colour-blind separation on --panel. */
+:root{color-scheme:dark;--bg:#0f1218;--panel:#171b23;--deep:#0b0e13;--ink:#e8eaf0;--soft:#cfd4de;--mute:#9aa3b2;--line:#2a3040;
+  --pink:#e5739a;--blue:#8fa4f0;--gold:#f2c94c;
+  --raw:#a7adb9;--s1:#6f8ff0;--s2:#e5739a;--s3:#d4892c}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:24px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+.wrap{max-width:900px;margin:0 auto;padding:0 max(22px,env(safe-area-inset-left,0px))}
+.top{padding-top:56px}
+.mono,.crumb,.eyebrow,.chip{font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+.crumb{margin:0 0 28px;font-size:13px}.crumb a{color:var(--mute);text-decoration:none}.crumb a:hover{color:var(--ink)}
+.eyebrow{font-size:12px;line-height:1.4;letter-spacing:.14em;text-transform:uppercase;color:var(--gold)}
+h1{font-size:clamp(30px,5vw,46px);line-height:1.12;margin:14px 0 12px;letter-spacing:-.01em}
+h2{font-size:24px;line-height:1.25;margin:72px 0 10px;letter-spacing:-.005em}
+h2 .n{font:13px ui-monospace,Menlo,monospace;color:var(--gold);margin-right:10px;vertical-align:3px}
+h3{font-size:17px;margin:26px 0 6px}
+p{margin:10px 0}
+.lede{font-size:19px;color:var(--soft)}
+.meta{color:var(--mute);font-size:14px;margin-top:16px}.meta b{color:var(--ink);font-weight:600}
+a{color:var(--blue)}
+.small{color:var(--mute);font-size:14px}
+button{font:inherit;color:var(--ink);cursor:pointer}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+
+/* ---------- Frame explorer: wider than the text column ---------- */
+.wide{margin:36px auto 0;width:min(1200px,calc(100% - 32px))}
+.stage{position:relative;aspect-ratio:16/9;border-radius:14px;overflow:hidden;background:#000;border:1px solid var(--line);
+  cursor:ew-resize;user-select:none;-webkit-user-select:none;touch-action:pan-y}
+.stage video{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;display:block}
+#vR{clip-path:inset(0 0 0 50%)}
+.wipe{position:absolute;top:0;bottom:0;left:50%;width:2px;margin-left:-1px;background:#fff;box-shadow:0 0 0 1px rgba(0,0,0,.25);pointer-events:none}
+.knob{position:absolute;top:50%;left:50%;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;background:rgba(15,18,24,.72);
+  border:2px solid #fff;display:grid;place-items:center;color:#fff;font:600 15px/1 ui-monospace,Menlo,monospace;letter-spacing:2px;backdrop-filter:blur(4px)}
+.tag{position:absolute;top:12px;padding:4px 10px;border-radius:999px;background:rgba(11,14,19,.72);color:#fff;font-size:13px;pointer-events:none;
+  display:flex;align-items:center;gap:7px;backdrop-filter:blur(4px);max-width:45%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tag.l{left:12px}.tag.r{right:12px}
+.dot{width:9px;height:9px;border-radius:50%;flex:none;background:var(--c,var(--mute))}
+.load{position:absolute;inset:0;display:grid;place-items:center;background:rgba(11,14,19,.78);color:var(--soft);font-size:14px;text-align:center;padding:16px}
+.load[hidden]{display:none}
+.load b{display:block;color:var(--ink);font-size:16px;margin-bottom:4px}
+.track{height:4px;width:220px;max-width:70vw;background:var(--line);border-radius:4px;margin:10px auto 0;overflow:hidden}
+.track i{display:block;height:100%;width:0;background:var(--gold)}
+
+.bar{display:flex;align-items:center;gap:14px;margin-top:14px}
+.round{width:44px;height:44px;flex:none;border-radius:50%;border:1px solid var(--line);background:var(--panel);display:grid;place-items:center}
+.round:hover{border-color:var(--gold)}
+.round svg{width:16px;height:16px;fill:var(--ink)}
+.scrub{flex:1}
+.scrub input{width:100%;margin:0;height:28px;background:none;-webkit-appearance:none;appearance:none;cursor:pointer}
+.scrub input::-webkit-slider-runnable-track{height:4px;border-radius:4px;background:var(--line)}
+.scrub input::-moz-range-track{height:4px;border-radius:4px;background:var(--line)}
+.scrub input::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;margin-top:-7px;border-radius:50%;background:var(--gold);border:3px solid var(--bg)}
+.scrub input::-moz-range-thumb{width:14px;height:14px;border-radius:50%;background:var(--gold);border:3px solid var(--bg)}
+.segs{display:flex;gap:2px;margin-top:2px;padding:0 9px}
+.segs button{height:18px;border:0;border-radius:3px;padding:0 6px;font-size:11px;line-height:18px;color:#0f1218;font-weight:600;text-align:left;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:.85}
+.segs button:hover{opacity:1}
+.read{font-size:13px;color:var(--soft);white-space:nowrap;text-align:right;min-width:9.5em}
+.read span{display:block;color:var(--mute)}
+
+.pick{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;margin:18px 0 12px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--panel)}
+.seg button{border:0;background:none;padding:0 14px;min-height:40px;font-size:14px;color:var(--mute)}
+.seg button.on{background:#232838;color:var(--gold)}
+.lbl{font-size:13px;color:var(--mute)}
+.ghost{border:1px solid var(--line);background:var(--panel);border-radius:10px;padding:0 14px;min-height:40px;font-size:14px}
+.ghost:hover{border-color:var(--gold)}
+.presets{display:flex;flex-wrap:wrap;gap:8px}
+.presets button{border:1px solid var(--line);background:none;border-radius:999px;padding:0 12px;min-height:34px;font-size:13px;color:var(--soft)}
+.presets button:hover{border-color:var(--gold);color:var(--ink)}
+
+.thumbs{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px}
+.thumbs button{position:relative;padding:0;border:0;background:none;text-align:left}
+.thumbs video{width:100%;aspect-ratio:16/9;display:block;border-radius:9px;background:#000;border:2px solid var(--line);object-fit:fill}
+.thumbs button.L video{border-color:var(--soft)}.thumbs button.R video{border-color:var(--gold)}
+.thumbs .cap{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--soft);margin-top:5px}
+.thumbs .side{position:absolute;top:6px;left:6px;font:600 11px/1 ui-monospace,Menlo,monospace;padding:4px 6px;border-radius:5px;background:var(--soft);color:#0f1218;display:none}
+.thumbs button.L .side.l{display:block}.thumbs button.R .side.r{display:block;background:var(--gold)}
+.thumbs button.L.R .side.r{left:32px}
+.hint{font-size:13px;color:var(--mute);margin:12px 0 0}
+kbd{font:12px ui-monospace,Menlo,monospace;border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;padding:0 5px;color:var(--soft)}
+
+/* ---------- Post body pieces (match the sibling post) ---------- */
+.tldr{margin:40px 0 0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+.card .big{font-size:30px;font-weight:700;line-height:1.1;font-variant-numeric:tabular-nums}
+.card .lbl{font-size:14px;margin-top:6px}
+.pipeline{display:flex;align-items:stretch;gap:10px;flex-wrap:wrap;margin:20px 0}
+.box{flex:1 1 160px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:14px;color:var(--soft)}
+.box b{display:block;font-size:15px;color:var(--ink)}
+.box.hl{border-color:var(--gold)}
+.arrow{color:var(--mute);align-self:center}
+ol.steps{padding-left:22px}ol.steps li{margin:6px 0}
+.prompt{font:14px/1.7 ui-monospace,Menlo,monospace;background:var(--deep);border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin:12px 0;color:var(--soft)}
+.prompt .k{color:#6b7385}
+.chip{display:inline-block;font-size:12px;background:#232838;border:1px solid var(--line);border-radius:6px;padding:1px 7px;color:var(--soft)}
+figure{margin:22px 0;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;overflow:hidden}
+figure video{display:block;width:100%;border-radius:8px;background:#000}
+figcaption{color:var(--mute);font-size:14px;margin-top:10px}
+.timeline{display:flex;gap:2px;margin-top:12px}
+.timeline button{border:0;border-radius:6px;padding:8px 10px;text-align:left;color:#0f1218;font-size:13px;line-height:1.3;overflow:hidden}
+.timeline button b{display:block;font-size:12px;font-weight:600;opacity:.75}
+.find{border-left:3px solid var(--gold);padding:4px 0 4px 16px;margin:18px 0}
+.find b{color:var(--gold)}
+
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 4px}
+.tabs button{display:flex;align-items:center;gap:8px;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:0 14px;min-height:40px;font-size:14px}
+.tabs button.on{border-color:var(--gold);color:var(--gold)}
+.refs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.refs button{position:relative;padding:0;border:0;background:#000;border-radius:8px;overflow:hidden}
+.refs img{display:block;width:100%;height:100%;object-fit:cover;transition:transform .3s}
+.refs button:hover img{transform:scale(1.03)}
+.refs .lv{aspect-ratio:16/9}.refs .lv.hero{grid-column:span 2;grid-row:span 2}
+.refs .ch{aspect-ratio:1}.refs .swt{aspect-ratio:1}
+.refs .f{position:absolute;left:6px;bottom:6px;font:11px ui-monospace,Menlo,monospace;background:rgba(11,14,19,.75);color:#fff;border-radius:5px;padding:2px 6px}
+.reflabel{font-size:13px;color:var(--mute);margin:14px 0 6px}
+
+.mbars{display:grid;gap:18px;margin:14px 0}
+.mrow{display:grid;grid-template-columns:150px minmax(0,1fr);gap:12px;align-items:center;font-size:14px}
+.mrow .name{color:var(--soft)}
+.fills{display:grid;gap:3px}
+.fill{height:18px;border-radius:4px;display:flex;align-items:center;justify-content:flex-end;padding-right:6px;font:600 12px ui-monospace,Menlo,monospace;color:#0f1218;min-width:48px}
+.legend{display:flex;gap:16px;font-size:13px;color:var(--mute);margin:8px 0 0;flex-wrap:wrap}
+.legend span{display:flex;align-items:center;gap:6px}
+.sw{display:inline-block;width:12px;height:12px;border-radius:3px}
+.charts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:12px}
+.chart{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 12px 6px}
+.chart .t{font-size:13px;color:var(--soft);margin:0 0 4px 4px}
+.chart svg{display:block;width:100%;height:220px;overflow:visible}
+.chart text{fill:var(--mute);font:11px ui-sans-serif,system-ui,sans-serif}
+.chart .g{stroke:var(--line)}
+.tip{position:fixed;z-index:9;pointer-events:none;background:var(--deep);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:13px;
+  line-height:1.5;display:none;font-variant-numeric:tabular-nums;box-shadow:0 8px 24px rgba(0,0,0,.4)}
+.tip .r{display:flex;align-items:center;gap:6px}
+.tbl{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14px;margin:12px 0}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line)}
+th{color:var(--mute);font-weight:600}
+td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+ul.limits{padding-left:20px}ul.limits li{margin:8px 0}
+
+/* Lightbox for reference images */
+dialog{border:1px solid var(--line);border-radius:14px;background:var(--panel);color:var(--ink);padding:14px;width:min(1000px,calc(100% - 24px));max-height:calc(100% - 24px)}
+dialog::backdrop{background:rgba(5,7,10,.82)}
+dialog img{display:block;width:100%;max-height:70vh;object-fit:contain;border-radius:8px;background:#000}
+.lbbar{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:12px}
+.lbbar p{flex:1 1 260px;margin:0;font-size:14px;color:var(--soft)}
+.lbbar .go{background:var(--gold);color:#0f1218;border:0;border-radius:10px;padding:0 14px;min-height:40px;font-weight:600;font-size:14px}
+
+/* End of post: back to the main site */
+.end{margin:90px 0 0;border-top:1px solid var(--line);padding:36px 0 56px}
+.home{display:flex;align-items:center;justify-content:space-between;gap:18px;text-decoration:none;color:var(--ink);background:var(--panel);
+  border:1px solid var(--line);border-radius:14px;padding:22px 24px;transition:border-color .2s}
+.home:hover{border-color:var(--gold)}
+.home small{display:block;color:var(--mute);font-size:14px}
+.home strong{display:block;font-size:clamp(20px,3vw,26px);letter-spacing:-.01em;margin-top:2px}
+.home .go{flex:none;width:44px;height:44px;border-radius:50%;background:var(--gold);color:#0f1218;display:grid;place-items:center;font-size:20px}
+.links{display:flex;flex-wrap:wrap;gap:8px 22px;margin:18px 2px 0;font-size:14px}
+.links a{color:var(--soft);text-decoration:none}.links a:hover{color:var(--gold)}
+.copy{color:var(--mute);font:13px ui-monospace,Menlo,monospace;margin:22px 2px 0}
+
+@media (max-width:860px){.thumbs{grid-template-columns:repeat(3,minmax(0,1fr))}.charts{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:720px){.tldr{grid-template-columns:minmax(0,1fr)}.mrow{grid-template-columns:minmax(0,1fr)}.refs{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .read span{display:none}.read{min-width:0}.segs button{font-size:0}.timeline button{font-size:0;padding:6px}.timeline button b{font-size:11px}.arrow{display:none}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.refs img{transition:none}}
+</style>
+</head>
+<body>
+
+<div class="wrap top">
+<p class="crumb"><a href="https://duashmita.github.io/#/blog">&larr; ashmita dua / blog</a></p>
+<div class="eyebrow">Blog · Dec 17, 2026 · Neural rendering · Genesis · RobotDLSS</div>
+<h1>One physics sim, three art styles</h1>
+<p class="lede">I ran a greybox physics simulation of one running character, then had a neural renderer repaint every frame in three looks from a text prompt: photoreal, anime and claymation. The level, the camera and the motion never change; only the look does. Drag across the frames below to compare any two passes.</p>
+<p class="meta"><b>Ashmita Dua</b> · Genesis 1.5.1, RobotDLSS 0.2.1, FLUX.2 [klein] 4B · 240 frames at 24 fps, 1280x720 · one H200</p>
+</div>
+
+<section class="wide" id="explorer" aria-label="Frame explorer">
+  <div class="stage" id="stage" tabindex="0" aria-label="Comparison of two passes. Drag or use the arrow keys with Alt to move the divider.">
+    <video id="vL" muted playsinline preload="auto" loop></video>
+    <video id="vR" muted playsinline preload="auto" loop></video>
+    <div class="wipe" id="wipe"><span class="knob">&lsaquo;&rsaquo;</span></div>
+    <span class="tag l" id="tagL"></span><span class="tag r" id="tagR"></span>
+    <div class="load" id="load"><div><b>Loading frames</b><span id="loadTxt">starting</span><div class="track"><i id="loadBar"></i></div></div></div>
+  </div>
+
+  <div class="bar">
+    <button class="round" id="play" aria-label="Play"><svg viewBox="0 0 16 16"><path id="playIcon" d="M4 2l10 6-10 6z"/></svg></button>
+    <div class="scrub">
+      <input type="range" id="slider" min="0" max="239" value="96" aria-label="Frame">
+      <div class="segs" id="segs"></div>
+    </div>
+    <div class="read mono" id="readout"></div>
+  </div>
+
+  <div class="pick">
+    <span class="lbl">Clicking a pass sets the</span>
+    <div class="seg" role="group" aria-label="Side to change"><button id="sideL">left side</button><button id="sideR" class="on">right side</button></div>
+    <button class="ghost" id="swap">Swap sides</button>
+    <div class="presets" id="presets"></div>
+  </div>
+  <div class="thumbs" id="thumbs"></div>
+  <p class="hint">Drag the picture to move the divider. <kbd>&larr;</kbd> <kbd>&rarr;</kbd> step one frame (with <kbd>shift</kbd>, ten). <kbd>space</kbd> plays. Every frame is stored as a keyframe, so each step lands exactly on that frame. Passes are 960x540; depth and ids are 640x360.</p>
+</section>
+
+<div class="wrap">
+<div class="tldr">
+  <div class="card"><div class="big" style="color:var(--blue)" id="kShift">0.09 px</div><div class="lbl">median shift between styled and raw frames. The renderer keeps the sim's geometry exactly where it was.</div></div>
+  <div class="card"><div class="big" style="color:var(--pink)" id="kEdge">97%+</div><div class="lbl">of the character's outline stays within 3 px of the sim, in every style.</div></div>
+  <div class="card"><div class="big" style="color:var(--gold)">$2.46</div><div class="lbl">of GPU time for all three styles, setup included. Each style rendered in about 3 minutes.</div></div>
+</div>
+
+<h2><span class="n">01</span>How the prompt gets in</h2>
+<p>RobotDLSS does not read text. It takes its look from reference images. So each prompt goes to FLUX.2 [klein], which repaints a few views of the sim into 8 reference images. RobotDLSS then renders all 240 frames from the sim's colour, depth, instance ids and camera pose, using those references. The honest one-line version is <span class="chip">text prompt &rarr; style references &rarr; RobotDLSS</span>.</p>
+<div class="pipeline">
+  <div class="box"><b>Genesis greybox</b>240 frames with depth, instance ids and camera pose</div>
+  <div class="arrow">&rarr;</div>
+  <div class="box"><b>FLUX.2 [klein] 4B</b>prompt + 8 sim views in, 8 styled references out</div>
+  <div class="arrow">&rarr;</div>
+  <div class="box hl"><b>RobotDLSS 0.2.1</b>1280x720, balanced, temporal and memory on</div>
+  <div class="arrow">&rarr;</div>
+  <div class="box"><b>Edit</b>10 s split screen, H.264</div>
+</div>
+<ol class="steps">
+  <li><b>Sim.</b> One humanoid on a curved path through a greybox level, with a smooth third-person camera. 240 frames at 24 fps took 39 s on a MacBook Pro.</li>
+  <li><b>References.</b> Per style: 5 views of the level (frames 0, 62, 118, 170 and 225, each with its exact camera), 3 character crops, and a colour swatch sheet from the first edit so colours stay consistent across views. FLUX seeds are fixed at 11, 22 and 33.</li>
+  <li><b>Render.</b> RobotDLSS on one H200, about 3 minutes per style.</li>
+  <li><b>Edit.</b> 3 s of raw sim, then a raw | styled split screen that cycles through the three styles.</li>
+</ol>
+<div class="prompt" id="prompts"></div>
+
+<h2><span class="n">02</span>The finished clip</h2>
+<figure>
+  <video id="clip" src="media/clip.mp4" poster="media/cover.jpg" controls loop muted playsinline preload="metadata"></video>
+  <div class="timeline" id="timeline"></div>
+  <figcaption>Click a segment to jump the clip there. Both halves of the split screen are the same 640 px centre crop of the same frame, so anything that moves between them is the renderer, not the edit.</figcaption>
+</figure>
+
+<h2><span class="n">03</span>What each style was built from</h2>
+<p>These are the FLUX outputs RobotDLSS was given, not RobotDLSS frames. Open one to see it large, then jump the explorer to the same frame to compare it with what RobotDLSS rendered there.</p>
+<div class="tabs" id="reftabs"></div>
+<div class="reflabel">Level views, each from the exact camera of that frame</div>
+<div class="refs" id="refLevel"></div>
+<div class="reflabel">Character crops and the swatch sheet</div>
+<div class="refs" id="refChar"></div>
+
+<h2><span class="n">04</span>Does it hold together over time?</h2>
+<p>Flicker is the mean colour change (0 to 255) between neighbouring frames after removing motion: exact depth and pose for the level, optical flow for the character. Lower is steadier. Styled values count only the frames the clip shows for that style; raw uses all frames.</p>
+<div class="mbars" id="mbars"></div>
+<div class="legend" id="legend"></div>
+<div class="find"><b>Read:</b> styled passes change 3 to 4 times more per frame than the flat grey sim, but part of that is texture: a textured wall shifts more under resampling than flat grey does, without any visible flicker. The level is steadiest in claymation; the character is steadiest in photoreal.</div>
+<div class="charts">
+  <div class="chart"><p class="t">Level (background), per frame</p><svg id="cLevel" role="img" aria-label="Level flicker per frame for raw and the three styles"></svg></div>
+  <div class="chart"><p class="t">Character, per frame</p><svg id="cChar" role="img" aria-label="Character flicker per frame for raw and the three styles"></svg></div>
+</div>
+<p class="small">All 239 frame-to-frame transitions are plotted; nothing is filtered out. Shaded bands mark the frames the clip shows for each style. Hover for values, click to open that frame in the explorer. The photoreal spike at frame 170 is a lighting jump on one wall where the camera sits exactly on a reference viewpoint; the clip shows photoreal only for frames 72 to 127, so it never appears in the video.</p>
+
+<h2><span class="n">05</span>Time and cost</h2>
+<div class="tbl"><table>
+  <tr><th>Step</th><th>Where</th><th style="text-align:right">Time</th></tr>
+  <tr><td>Genesis sim, 240 frames with depth and ids</td><td>MacBook Pro (Metal)</td><td class="n">39 s</td></tr>
+  <tr><td>RobotDLSS, one style</td><td>H200 on Nodus</td><td class="n">171 to 176 s</td></tr>
+  <tr><td>Edit and quality checks</td><td>MacBook Pro</td><td class="n">about 1 min</td></tr>
+  <tr><td><b>GPU bill</b></td><td>62.6 min at about $2.36/h</td><td class="n"><b>$2.46</b></td></tr>
+</table></div>
+<p class="small">The three final passes are about 9 minutes of that hour. The rest was setup, a slow upload, stalled weight downloads and test renders.</p>
+
+<h2><span class="n">06</span>What did not work</h2>
+<ul class="limits">
+  <li><b>The character stays a doll.</b> RobotDLSS keeps the sim's geometry exactly, so a smooth greybox body still reads as a smooth body, most of all in photoreal. A better mesh in the sim is the fix, not a better prompt.</li>
+  <li><b>Cel shading comes out soft.</b> The FLUX references have ink outlines; RobotDLSS mostly drops them.</li>
+  <li><b>No seed in RobotDLSS.</b> Its API has no seed argument. FLUX seeds are fixed and the torch seed is set before each pass, but I did not compare repeat runs.</li>
+  <li><b>References that failed first.</b> Using the first styled frame as the style image (FLUX copied its layout into other views); projecting styled surfaces into later views with depth (patchwork and a ghost character); references that included the character (the jacket drifted from navy to light blue).</li>
+  <li><b>Licence.</b> RobotDLSS is research-only for invited collaborators, with no redistribution of the code. This post shows outputs only.</li>
+</ul>
+
+<footer class="end">
+  <a class="home" href="https://duashmita.github.io/">
+    <span><small>Ashmita Dua</small><strong>More projects and notes at duashmita.github.io</strong></span>
+    <span class="go" aria-hidden="true">&rarr;</span>
+  </a>
+  <nav class="links" aria-label="Site">
+    <a href="https://duashmita.github.io/">home</a>
+    <a href="https://duashmita.github.io/#/blog">blog/notes</a>
+    <a href="https://duashmita.github.io/#/projects-grid">projects</a>
+    <a href="https://duashmita.github.io/#/resume">resume</a>
+  </nav>
+  <p class="copy">© 2026 ashmita dua · santa cruz, ca</p>
+</footer>
+</div>
+
+<dialog id="lb" aria-label="Reference image">
+  <img id="lbImg" alt="">
+  <div class="lbbar"><p id="lbCap"></p><button class="go" id="lbGo">Open this frame in the explorer</button><button class="ghost" id="lbClose">Close</button></div>
+</dialog>
+<div class="tip" id="tip"></div>
+
+<!--DATA--><script>window.POST = {"quality":{"raw":{"sync_shift_px_median":0.0,"outline_edge_recall_3px":0.989,"flicker_level":0.62,"flicker_character":1.08,"flicker_worst_frame":109,"flicker_worst":0.86,"character_colour_std_lab":[6.48,0.25,0.61]},"style_1":{"sync_shift_px_median":0.09,"outline_edge_recall_3px":0.976,"flicker_level":2.61,"flicker_character":3.58,"flicker_worst_frame":170,"flicker_worst":8.13,"character_colour_std_lab":[6.26,0.54,0.89],"in_clip":{"flicker_level":2.65,"flicker_level_worst":2.94,"flicker_character":3.62}},"style_2":{"sync_shift_px_median":0.09,"outline_edge_recall_3px":0.992,"flicker_level":2.31,"flicker_character":4.25,"flicker_worst_frame":186,"flicker_worst":3.97,"character_colour_std_lab":[7.4,0.99,2.32],"in_clip":{"flicker_level":2.36,"flicker_level_worst":3.31,"flicker_character":4.34}},"style_3":{"sync_shift_px_median":0.08,"outline_edge_recall_3px":0.969,"flicker_level":1.74,"flicker_character":4.65,"flicker_worst_frame":118,"flicker_worst":2.55,"character_colour_std_lab":[8.1,0.36,0.84],"in_clip":{"flicker_level":1.75,"flicker_level_worst":2.43,"flicker_character":4.71}}},"flicker":{"raw":{"level":[0.636,0.6,0.577,0.583,0.604,0.591,0.576,0.597,0.578,0.567,0.551,0.534,0.53,0.511,0.503,0.515,0.501,0.51,0.525,0.543,0.501,0.491,0.516,0.522,0.52,0.505,0.51,0.499,0.508,0.494,0.506,0.474,0.474,0.494,0.508,0.529,0.525,0.557,0.552,0.581,0.586,0.579,0.587,0.564,0.578,0.576,0.566,0.549,0.535,0.547,0.564,0.596,0.593,0.583,0.595,0.614,0.598,0.643,0.675,0.616,0.614,0.644,0.708,0.68,0.679,0.665,0.672,0.637,0.631,0.668,0.643,0.67,0.684,0.683,0.635,0.674,0.719,0.688,0.669,0.647,0.683,0.692,0.708,0.708,0.693,0.651,0.666,0.709,0.706,0.748,0.748,0.758,0.699,0.73,0.722,0.714,0.755,0.761,0.787,0.807,0.831,0.793,0.761,0.776,0.821,0.834,0.823,0.842,0.863,0.821,0.71,0.71,0.714,0.714,0.751,0.821,0.834,0.837,0.765,0.704,0.655,0.631,0.658,0.688,0.694,0.657,0.691,0.672,0.711,0.767,0.713,0.69,0.691,0.783,0.832,0.821,0.781,0.769,0.723,0.748,0.805,0.765,0.789,0.782,0.777,0.722,0.686,0.741,0.695,0.702,0.73,0.753,0.719,0.712,0.675,0.667,0.619,0.611,0.712,0.672,0.663,0.663,0.654,0.573,0.575,0.606,0.582,0.587,0.588,0.612,0.585,0.594,0.579,0.589,0.551,0.534,0.543,0.531,0.519,0.506,0.449,0.444,0.407,0.382,0.412,0.436,0.491,0.478,0.438,0.458,0.468,0.503,0.519,0.57,0.575,0.599,0.608,0.654,0.572,0.596,0.593,0.605,0.626,0.61,0.637,0.6,0.562,0.554,0.543,0.559,0.561,0.573,0.564,0.552,0.538,0.554,0.536,0.501,0.496,0.503,0.529,0.571,0.588,0.585,0.571,0.584,0.601,0.616,0.571,0.59,0.586,0.629,0.615,0.579,0.558,0.594,0.573,0.541,0.566],"character":[1.289,0.9,1.221,1.208,1.326,1.227,1.332,1.078,1.566,1.322,0.933,1.25,1.148,1.216,1.263,1.228,1.251,1.404,1.231,0.985,1.266,1.289,1.306,1.292,1.519,1.229,1.501,1.201,1.045,1.326,1.245,1.394,1.262,1.316,1.164,1.41,1.05,1.158,1.297,1.398,1.352,1.402,1.383,1.303,1.347,1.012,1.373,1.356,1.28,1.379,1.335,1.171,1.215,1.367,0.986,1.224,1.377,1.435,1.426,1.564,1.355,1.294,1.231,0.907,1.424,1.42,1.337,1.373,1.335,1.138,1.265,1.376,0.904,1.089,1.308,1.561,1.539,1.511,1.354,1.23,1.188,0.981,1.288,1.256,1.3,1.36,1.402,1.067,1.189,1.178,0.961,1.192,1.32,1.396,1.362,1.569,1.242,1.072,0.962,0.986,1.307,1.185,1.326,1.251,1.217,1.051,1.195,0.888,1.016,1.014,1.3,1.316,1.225,1.19,1.098,0.954,0.796,0.993,1.057,0.94,0.88,0.846,0.698,0.709,0.673,0.596,0.658,0.725,0.938,1.086,0.994,0.833,0.951,0.82,0.657,0.909,1.012,1.015,0.877,0.903,0.882,0.845,0.887,0.656,0.838,0.9,0.933,1.002,1.109,0.883,0.883,0.905,0.703,0.915,0.898,0.836,0.919,0.953,0.878,0.995,0.99,0.748,0.925,0.903,0.938,1.046,1.046,0.881,0.952,0.936,0.756,0.878,0.944,0.919,0.912,1.117,0.878,1.09,0.805,1.031,0.936,0.701,0.572,0.379,0.353,0.324,0.297,0.294,0.288,0.343,0.352,0.526,0.77,0.84,0.849,1.084,0.851,1.23,1.082,1.105,1.162,1.204,1.143,1.155,1.319,0.859,1.136,1.126,1.084,1.051,1.012,0.996,1.119,1.189,0.802,1.167,1.131,1.237,1.189,1.253,0.977,1.38,1.344,0.826,1.137,1.093,1.041,1.098,0.98,0.918,1.297,1.255,0.885,1.197,1.144,1.251,1.143,1.213,1.096]},"style_1":{"level":[3.16,2.632,2.797,2.836,3.057,2.75,2.547,2.744,2.656,2.407,2.225,2.169,2.185,2.262,2.411,2.396,2.716,2.739,2.627,2.366,2.319,2.226,2.281,2.188,2.215,2.345,2.379,2.369,2.385,2.359,2.349,2.215,2.234,2.246,2.454,2.441,2.37,2.303,2.343,2.416,2.358,2.289,2.342,2.492,2.457,2.473,2.44,2.375,2.56,2.429,2.459,2.458,2.641,2.659,2.612,2.726,2.765,2.894,2.779,2.712,2.732,3.562,2.902,2.647,2.625,2.511,2.572,2.664,2.859,2.965,2.775,2.565,2.521,2.411,2.58,2.575,2.628,2.63,2.942,2.871,2.713,2.694,2.89,2.775,2.759,2.846,2.821,2.755,2.73,2.765,2.743,2.799,2.626,2.72,2.754,2.676,2.741,2.681,2.839,2.782,2.856,2.812,2.774,2.7,2.819,2.818,2.847,2.876,2.905,2.784,2.699,2.455,2.465,2.454,2.392,2.56,2.522,2.796,2.643,2.332,2.41,2.434,2.305,2.382,2.31,2.19,2.16,2.245,2.211,2.223,2.264,2.22,2.284,2.327,2.546,2.678,2.733,2.936,2.802,2.761,2.61,2.462,2.398,2.334,2.515,2.497,2.46,2.565,2.622,2.643,2.7,2.476,2.358,2.545,2.69,2.754,2.67,2.653,2.502,2.498,2.637,2.617,2.51,2.673,2.559,3.075,2.771,3.597,2.968,8.133,3.149,3.205,2.722,2.594,2.531,2.597,2.797,2.65,2.603,2.843,2.928,3.036,2.716,2.745,2.666,3.257,2.579,2.354,2.18,2.166,2.118,2.302,2.209,2.688,2.395,2.719,2.659,2.345,2.609,2.495,2.65,3.005,2.627,3.073,2.8,2.611,2.499,2.646,2.595,2.69,2.795,2.745,2.602,2.52,2.456,2.489,2.491,2.539,2.558,2.667,2.938,3.175,2.986,2.742,3.052,2.672,2.623,2.598,2.297,2.409,2.378,2.28,2.287,2.266,2.24,2.298,2.289,2.116,2.257],"character":[3.153,2.665,2.95,2.88,3.693,4.562,4.797,2.976,2.658,3.576,2.823,3.165,3.517,3.387,4.125,3.943,3.71,3.118,2.965,2.95,3.35,3.331,4.898,4.303,3.336,3.488,3.543,3.038,3.084,3.18,3.689,4.304,3.798,4.271,3.286,2.737,3.153,2.976,3.346,4.219,4.698,4.912,4.238,2.699,4.104,2.786,3.375,3.308,3.59,3.431,3.457,4.685,3.092,3.104,3.516,3.267,3.442,5.073,4.576,4.606,3.595,3.096,3.99,3.553,3.345,3.416,3.535,3.986,4.801,5.191,4.17,3.162,3.287,3.836,3.627,4.372,4.614,3.925,3.993,3.93,3.552,3.533,3.853,3.957,4.754,4.462,3.647,4.01,2.935,3.739,3.026,3.057,3.155,5.596,5.101,4.114,4.135,2.823,3.015,3.261,3.665,3.429,4.725,4.455,4.0,2.539,2.531,2.716,2.559,2.777,3.14,3.845,4.164,4.142,3.722,2.857,3.311,3.119,2.595,3.395,4.339,4.326,3.733,2.848,2.964,3.055,2.755,2.787,3.614,4.31,4.324,3.609,3.151,2.87,2.537,3.091,3.278,4.611,4.063,3.564,2.775,2.423,2.495,2.416,2.754,2.484,3.078,3.538,3.993,3.183,2.739,3.253,3.019,3.661,3.619,3.421,3.358,3.585,2.902,2.509,2.824,2.682,2.465,2.86,3.169,4.108,3.736,2.817,2.724,2.916,2.928,2.891,3.474,4.076,4.294,3.191,2.869,3.149,2.674,3.024,4.092,5.884,6.376,5.041,4.034,3.455,3.312,3.195,2.871,3.936,4.244,5.151,5.24,4.18,2.776,3.047,2.934,2.681,3.776,5.778,6.723,5.961,4.128,2.784,3.37,3.225,3.684,3.303,4.955,5.249,4.355,4.177,2.888,3.08,2.736,3.801,3.288,3.938,4.615,3.999,4.096,2.488,2.924,2.948,4.365,3.732,4.226,4.662,3.413,2.454,2.33,3.004,2.795,2.864,3.11,4.303,3.613,3.678,2.539]},"style_2":{"level":[2.837,1.887,1.855,1.877,1.992,1.849,1.898,1.854,1.902,1.856,1.694,1.926,1.765,1.778,1.688,1.754,1.717,1.825,1.71,1.773,1.686,1.698,1.769,1.814,1.721,1.814,1.875,1.8,1.889,1.832,1.868,1.8,1.773,1.904,1.956,2.013,2.028,2.193,2.136,2.581,2.412,2.352,2.357,2.089,2.016,2.098,2.204,2.296,2.191,2.213,2.169,2.168,2.488,2.386,2.368,2.346,2.556,2.757,2.682,2.594,2.401,3.671,2.945,2.555,2.352,2.358,2.553,2.385,2.492,2.683,2.595,2.633,2.487,2.477,2.427,2.59,2.71,2.632,2.633,2.459,2.27,2.248,2.316,2.417,2.42,2.26,2.259,2.411,2.286,2.441,2.452,2.328,2.271,2.292,2.53,2.314,2.549,2.618,2.527,2.502,2.513,2.695,2.487,2.641,2.483,2.731,2.665,2.963,2.739,2.801,2.587,2.51,2.338,2.267,2.336,2.663,2.758,3.606,2.934,2.364,2.107,2.081,2.126,2.207,2.155,1.898,2.003,2.038,2.2,1.954,1.885,1.898,1.929,2.03,2.351,2.197,2.034,2.035,1.937,2.047,2.14,2.116,2.156,2.113,2.328,2.106,2.002,2.313,2.072,2.165,2.2,2.29,2.539,2.327,2.658,2.452,2.621,2.472,2.558,2.439,2.532,2.224,2.299,2.361,2.381,2.242,2.619,2.506,2.256,3.312,3.116,2.49,2.208,2.647,2.722,2.217,2.821,2.312,1.971,2.504,3.225,2.991,3.061,2.902,3.912,3.972,3.019,3.509,2.603,2.427,2.548,2.843,2.423,2.792,2.718,3.882,2.806,3.092,2.526,2.457,2.351,2.073,2.107,2.429,2.07,2.126,2.187,2.05,2.04,2.048,1.985,2.146,2.121,1.904,2.062,2.005,1.896,1.922,2.118,1.994,1.965,2.336,2.131,2.054,3.124,2.651,2.041,2.069,1.831,1.962,1.979,1.994,1.977,1.992,1.825,1.916,1.729,1.763,1.73],"character":[4.539,3.461,4.627,3.762,5.124,4.031,4.251,3.379,4.01,4.034,4.436,3.986,3.633,3.917,4.411,3.809,3.184,3.101,4.071,3.378,4.303,4.272,4.455,5.018,4.013,3.498,4.214,4.389,4.207,4.07,3.877,4.388,4.761,3.805,2.981,3.443,4.148,3.539,4.069,3.928,5.224,4.009,4.069,3.19,4.429,4.119,4.321,4.031,4.014,4.536,4.279,4.049,3.074,3.527,3.896,3.784,3.702,4.342,4.639,4.753,3.76,3.621,4.653,4.535,4.21,4.008,5.0,4.721,4.484,3.944,3.435,4.137,3.719,4.11,3.804,4.718,5.453,5.056,4.696,3.678,4.464,4.211,4.367,4.114,4.388,4.354,4.693,3.902,3.262,3.848,3.489,3.855,3.872,5.534,5.941,4.416,3.892,4.086,4.141,4.092,4.401,4.082,4.887,5.984,4.822,3.626,3.483,4.192,4.347,4.473,4.391,4.976,6.186,5.173,3.336,4.415,4.213,5.196,3.813,4.132,4.396,5.485,4.917,4.088,4.188,4.519,4.003,4.262,4.582,5.292,5.49,4.773,3.868,3.84,3.448,4.202,3.882,4.431,4.879,5.132,3.561,3.385,3.763,3.783,4.187,3.737,4.701,5.061,5.104,3.839,3.281,3.916,4.182,4.411,4.179,4.519,5.55,3.999,3.956,3.281,4.116,4.02,3.752,3.686,4.737,5.289,4.996,3.738,3.38,4.379,4.608,4.505,4.029,4.623,4.362,3.989,3.847,3.142,4.114,4.901,5.859,5.864,6.31,6.843,6.687,5.111,4.181,4.337,4.088,5.668,5.309,6.908,6.366,4.286,3.304,3.545,3.803,3.718,3.868,3.989,4.661,5.369,4.293,3.773,3.996,3.814,4.058,3.617,4.168,4.239,3.857,3.5,3.079,3.707,3.958,4.369,3.764,4.204,4.768,4.603,3.814,3.712,4.012,3.816,4.889,3.622,4.451,4.407,3.463,3.003,2.906,4.216,3.562,4.383,3.717,4.434,4.511,4.052,3.744]},"style_3":{"level":[1.968,1.606,1.621,1.582,1.611,1.559,1.57,1.602,1.58,1.524,1.484,1.502,1.425,1.491,1.409,1.476,1.472,1.603,1.607,1.507,1.447,1.354,1.396,1.411,1.356,1.418,1.386,1.419,1.471,1.571,1.593,1.431,1.369,1.483,1.509,1.519,1.638,1.686,1.664,1.663,1.666,1.652,1.656,1.688,1.665,1.689,1.618,1.63,1.605,1.613,1.7,1.782,1.817,1.774,1.797,1.74,1.701,1.835,1.794,1.978,1.766,2.226,2.047,1.796,1.813,1.717,1.805,1.823,1.901,1.908,1.812,1.773,1.896,1.835,1.745,1.793,1.796,1.73,1.809,1.781,1.814,1.78,1.87,1.78,1.757,1.71,1.654,1.794,1.748,1.845,1.861,1.843,1.684,1.782,1.906,1.845,1.899,1.983,2.103,2.125,2.073,2.263,2.377,2.211,2.288,2.098,1.987,1.984,1.898,1.967,1.779,1.652,1.77,1.727,1.816,1.848,1.849,2.546,1.969,1.624,1.518,1.541,1.666,1.66,1.59,1.461,1.433,1.416,1.454,1.626,1.567,1.488,1.519,1.637,1.689,1.778,1.697,1.706,1.736,1.72,1.721,1.608,1.6,1.595,1.779,1.665,1.756,1.747,1.778,1.775,1.766,1.706,1.741,1.739,1.736,1.749,1.784,1.753,2.542,1.966,2.034,1.739,1.839,1.615,1.758,1.663,1.897,1.786,1.728,2.372,2.071,1.798,1.76,1.854,1.836,1.665,1.652,1.573,1.84,1.56,1.591,1.696,1.627,1.563,2.124,2.222,2.26,2.195,1.668,1.889,2.373,2.433,2.128,1.991,2.071,2.046,1.636,1.762,1.831,1.657,1.476,1.558,1.767,1.772,1.775,1.722,1.694,1.543,1.586,1.519,1.548,1.623,1.613,1.6,1.58,1.72,1.604,1.629,1.615,1.674,1.767,1.878,1.837,1.892,2.14,1.676,1.595,1.601,1.544,1.586,1.599,1.482,1.418,1.577,1.526,1.602,1.614,1.445,1.603],"character":[3.642,3.555,5.065,4.746,5.654,6.019,5.409,3.937,4.025,4.69,4.079,4.602,3.881,4.592,4.843,5.402,4.374,4.041,4.169,3.615,4.583,5.479,5.323,5.853,5.339,4.146,3.948,4.641,4.098,4.45,4.5,5.032,6.127,4.924,3.962,3.989,4.411,3.879,4.664,4.73,5.281,5.212,5.584,3.571,4.463,4.2,4.788,4.77,4.732,5.309,5.323,5.511,3.948,4.256,4.059,3.954,4.383,4.51,5.874,5.624,4.844,3.709,4.495,4.455,4.575,4.545,4.752,5.581,6.214,4.734,3.969,4.531,4.276,4.422,4.265,5.064,6.773,5.723,4.91,3.906,4.713,4.716,5.426,4.578,4.862,5.172,5.726,4.952,4.206,4.066,3.729,4.595,3.753,6.781,7.688,5.726,4.522,3.999,4.447,4.34,5.671,4.338,5.003,6.252,6.119,3.783,3.813,3.571,3.836,4.637,4.594,5.594,6.926,5.101,3.509,4.512,4.382,4.375,4.303,4.396,4.639,6.138,5.434,4.087,3.881,4.227,4.598,4.219,4.275,6.188,5.641,4.529,3.916,3.999,3.538,4.182,4.123,4.379,4.6,4.633,3.515,3.233,3.759,3.777,3.893,3.49,5.152,5.06,5.453,4.446,3.182,3.677,4.128,4.864,4.086,4.808,4.782,4.157,4.021,3.556,3.795,3.615,3.727,3.609,4.512,4.473,5.307,4.096,3.393,3.933,3.541,4.318,4.112,4.749,4.154,4.275,3.502,3.507,3.99,4.682,7.628,7.519,6.889,7.302,7.724,6.224,5.276,5.169,4.638,6.389,6.699,8.208,6.453,4.909,3.656,4.095,4.169,4.195,4.386,5.02,4.742,5.759,5.094,3.773,4.231,4.054,4.44,3.958,4.428,4.764,4.451,3.765,3.526,4.016,4.132,4.992,4.059,4.434,5.212,5.616,4.522,3.622,4.534,3.987,4.919,3.504,4.111,4.862,4.341,3.634,3.191,4.366,4.094,5.131,4.05,4.796,5.744,5.109,3.95]}},"prompts":{"style_1":"photorealistic adventure game character, cinematic lighting","style_2":"anime cel-shaded game character, vibrant colors","style_3":"claymation character, handmade stop-motion look"},"refs":{"style_1":[{"file":"refs/style_1/char_0012.jpg","kind":"char","frame":12},{"file":"refs/style_1/char_0096.jpg","kind":"char","frame":96},{"file":"refs/style_1/char_0190.jpg","kind":"char","frame":190},{"file":"refs/style_1/level_0000.jpg","kind":"level","frame":0},{"file":"refs/style_1/level_0062.jpg","kind":"level","frame":62},{"file":"refs/style_1/level_0118.jpg","kind":"level","frame":118},{"file":"refs/style_1/level_0170.jpg","kind":"level","frame":170},{"file":"refs/style_1/level_0225.jpg","kind":"level","frame":225},{"file":"refs/style_1/swatches.jpg","kind":"swatches","frame":null}],"style_2":[{"file":"refs/style_2/char_0012.jpg","kind":"char","frame":12},{"file":"refs/style_2/char_0096.jpg","kind":"char","frame":96},{"file":"refs/style_2/char_0190.jpg","kind":"char","frame":190},{"file":"refs/style_2/level_0000.jpg","kind":"level","frame":0},{"file":"refs/style_2/level_0062.jpg","kind":"level","frame":62},{"file":"refs/style_2/level_0118.jpg","kind":"level","frame":118},{"file":"refs/style_2/level_0170.jpg","kind":"level","frame":170},{"file":"refs/style_2/level_0225.jpg","kind":"level","frame":225},{"file":"refs/style_2/swatches.jpg","kind":"swatches","frame":null}],"style_3":[{"file":"refs/style_3/char_0012.jpg","kind":"char","frame":12},{"file":"refs/style_3/char_0096.jpg","kind":"char","frame":96},{"file":"refs/style_3/char_0190.jpg","kind":"char","frame":190},{"file":"refs/style_3/level_0000.jpg","kind":"level","frame":0},{"file":"refs/style_3/level_0062.jpg","kind":"level","frame":62},{"file":"refs/style_3/level_0118.jpg","kind":"level","frame":118},{"file":"refs/style_3/level_0170.jpg","kind":"level","frame":170},{"file":"refs/style_3/level_0225.jpg","kind":"level","frame":225},{"file":"refs/style_3/swatches.jpg","kind":"swatches","frame":null}]}};</script><!--/DATA-->
+<script>
+{
+const D = window.POST, Q = D.quality;
+const N = 240, SPLIT = 72, SEG = 56;                         // clip timeline, same numbers as edit_clip.py
+const STY = ["style_1", "style_2", "style_3"];
+// Every pass: key (file name in media/), display name, colour (styles and raw only).
+const PASSES = [["raw", "Raw sim", "var(--raw)"], ["depth", "Depth", ""], ["ids", "Instance ids", ""],
+  ["style_1", "Photoreal", "var(--s1)"], ["style_2", "Anime", "var(--s2)"], ["style_3", "Claymation", "var(--s3)"]];
+const NAME = Object.fromEntries(PASSES.map(p => [p[0], p[1]]));
+const COL = Object.fromEntries(PASSES.map(p => [p[0], p[2]]));
+const $ = id => document.getElementById(id);
+const pad = i => String(i).padStart(3, "0");
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]));
+const dot = k => `<i class="dot" style="--c:${COL[k] || "var(--mute)"}"></i>`;
+
+/* ---------------- Explorer ----------------
+   Each pass is one all-keyframe mp4. Frame i is shown by seeking to (i + 0.5) / 24 s, the middle of
+   its display interval, which always lands on exactly that frame. Videos are downloaded once and played
+   from blob: URLs, because blob media is always seekable even when the host has no byte-range support. */
+let frame = 96, left = "raw", right = "style_1", side = "R", playing = false;
+const vL = $("vL"), vR = $("vR"), T = i => (i + 0.5) / 24;
+const blobs = {}, got = {}, size = {};
+function progress() {
+  const a = Object.values(got).reduce((s, x) => s + x, 0), b = Object.values(size).reduce((s, x) => s + x, 0);
+  $("loadTxt").textContent = b ? `${(a / 1e6).toFixed(1)} of ${(b / 1e6).toFixed(1)} MB` : `${(a / 1e6).toFixed(1)} MB`;
+  $("loadBar").style.width = b ? (100 * a / b).toFixed(1) + "%" : "30%";
+}
+// Download a pass with byte-level progress and resolve to a blob: URL.
+const url = k => blobs[k] ??= fetch(`media/${k}.mp4`).then(async r => {
+  if (!r.ok) throw new Error(`media/${k}.mp4: ${r.status}`);
+  size[k] = +r.headers.get("content-length") || 0; got[k] = 0;
+  const rd = r.body.getReader(), parts = [];
+  for (;;) { const {done, value} = await rd.read(); if (done) break; parts.push(value); got[k] += value.length; progress(); }
+  return URL.createObjectURL(new Blob(parts, {type: "video/mp4"}));
+});
+// Point a video at a pass (loading it if it changed) and show frame i.
+// A seek issued before metadata arrives is ignored by browsers, so it is repeated on loadedmetadata.
+function show(v, k, i) {
+  if (v.dataset.k !== k) {
+    v.dataset.k = k;
+    url(k).then(u => {
+      if (v.dataset.k !== k) return;                         // the pass changed again while downloading
+      v.addEventListener("loadedmetadata", () => { v.currentTime = T(frame); if (playing) v.play().catch(() => {}); }, {once: true});
+      v.src = u;
+    }).catch(e => { $("loadTxt").textContent = "Could not load " + e.message; });
+  } else if (v.readyState >= 1) v.currentTime = T(i);
+}
+// The stage overlay hides once both visible videos have a decoded frame.
+let ready = 0;
+[vL, vR].forEach(v => v.addEventListener("loadeddata", () => { if (++ready >= 2) $("load").hidden = true; }, {once: true}));
+
+// Which part of the final clip a frame belongs to.
+function segment(i) {
+  if (i < SPLIT) return "clip shows raw only";
+  return "clip shows raw | " + NAME[STY[Math.floor((i - SPLIT) / SEG)]];
+}
+// Segment strip under the slider, doubling as jump buttons.
+const SEGS = [[0, SPLIT, "raw", "raw only"], ...STY.map((s, j) => [SPLIT + j * SEG, SEG, s, NAME[s]])];
+$("segs").innerHTML = SEGS.map(([a, n, k, t]) =>
+  `<button style="flex:${n};background:${COL[k]}" data-f="${a + (k === "raw" ? 36 : 28)}" data-k="${k}" title="Frames ${a} to ${a + n - 1}: ${t}">${t}</button>`).join("");
+$("segs").onclick = e => { const b = e.target.closest("button"); if (!b) return;
+  if (playing) setPlaying(false); frame = +b.dataset.f; if (b.dataset.k !== "raw") { left = "raw"; right = b.dataset.k; } draw(); };
+
+// Thumbnails: all six passes, always on the current frame.
+$("thumbs").innerHTML = PASSES.map(([k, n]) =>
+  `<button data-k="${k}" aria-label="${n}"><video muted playsinline preload="auto"></video><span class="side l">L</span><span class="side r">R</span><span class="cap">${dot(k)}${n}</span></button>`).join("");
+const thumbs = [...document.querySelectorAll("#thumbs video")];
+thumbs.forEach((v, j) => url(PASSES[j][0]).then(u => {
+  v.addEventListener("loadedmetadata", () => v.currentTime = T(frame), {once: true}); v.src = u; }).catch(() => {}));
+$("thumbs").onclick = e => { const b = e.target.closest("button"); if (!b) return;
+  if (side === "L") left = b.dataset.k; else right = b.dataset.k; draw(); };
+
+// Presets for the comparisons people ask for most.
+const PRESETS = [["raw", "style_1"], ["raw", "style_2"], ["raw", "style_3"], ["style_1", "style_3"], ["depth", "ids"]];
+$("presets").innerHTML = PRESETS.map(([a, b]) => `<button data-a="${a}" data-b="${b}">${NAME[a]} vs ${NAME[b]}</button>`).join("");
+$("presets").onclick = e => { const b = e.target.closest("button"); if (!b) return; left = b.dataset.a; right = b.dataset.b; draw(); };
+function setSide(s) { side = s; $("sideL").classList.toggle("on", s === "L"); $("sideR").classList.toggle("on", s === "R"); }
+$("sideL").onclick = () => setSide("L"); $("sideR").onclick = () => setSide("R");
+$("swap").onclick = () => { [left, right] = [right, left]; draw(); };
+
+// Labels, slider and selection marks: cheap enough to run on every animation frame.
+function labels() {
+  $("tagL").innerHTML = dot(left) + NAME[left]; $("tagR").innerHTML = dot(right) + NAME[right];
+  $("slider").value = frame;
+  $("readout").innerHTML = `frame ${pad(frame)} · ${(frame / 24).toFixed(2)} s<span>${segment(frame)}</span>`;
+  document.querySelectorAll("#thumbs button").forEach(b => {
+    b.classList.toggle("L", b.dataset.k === left); b.classList.toggle("R", b.dataset.k === right); });
+}
+// Full redraw while paused: both stage videos and every thumbnail to the current frame.
+function draw() {
+  show(vL, left, frame); show(vR, right, frame);
+  if (!playing) thumbs.forEach(v => { if (v.readyState >= 1) v.currentTime = T(frame); });
+  labels();
+}
+// Wipe position, 0 to 1 across the stage.
+let wx = .5;
+function setWipe(x) { wx = Math.min(1, Math.max(0, x)); vR.style.clipPath = `inset(0 0 0 ${wx * 100}%)`; $("wipe").style.left = wx * 100 + "%"; }
+const stage = $("stage"); let dragging = false;
+const wipeFrom = e => { const r = stage.getBoundingClientRect(); setWipe((e.clientX - r.left) / r.width); };
+stage.onpointerdown = e => { dragging = true; stage.setPointerCapture(e.pointerId); wipeFrom(e); };
+stage.onpointermove = e => { if (dragging) wipeFrom(e); };
+stage.onpointerup = stage.onpointercancel = () => dragging = false;
+
+// Playback: the left video is the clock; the right one is pulled back whenever it drifts
+// more than half a frame, so both halves always show the same frame.
+function tick() {
+  if (!playing) return;
+  frame = Math.min(N - 1, Math.floor(vL.currentTime * 24));
+  if (Math.abs(vR.currentTime - vL.currentTime) > 1 / 48) vR.currentTime = vL.currentTime;
+  labels(); requestAnimationFrame(tick);
+}
+function setPlaying(on) {
+  playing = on;
+  $("playIcon").setAttribute("d", on ? "M3 2h4v12H3zM9 2h4v12H9z" : "M4 2l10 6-10 6z");
+  $("play").setAttribute("aria-label", on ? "Pause" : "Play");
+  if (on) { vR.currentTime = vL.currentTime; Promise.all([vL.play(), vR.play()]).catch(() => setPlaying(false)); requestAnimationFrame(tick); }
+  else { vL.pause(); vR.pause(); frame = Math.min(N - 1, Math.floor(vL.currentTime * 24)); draw(); }
+}
+$("play").onclick = () => setPlaying(!playing);
+$("slider").oninput = e => { if (playing) setPlaying(false); frame = +e.target.value; draw(); };
+document.addEventListener("keydown", e => {
+  if (e.target.closest("input,select,textarea,dialog") || e.metaKey || e.ctrlKey) return;
+  if (e.key === " " && e.target.closest("#explorer, body") === document.body && e.target !== stage) return; // let space scroll the page outside the explorer
+  if (e.key === " ") { e.preventDefault(); setPlaying(!playing); return; }
+  if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
+  if (e.altKey) { e.preventDefault(); setWipe(wx + (e.key === "ArrowRight" ? .05 : -.05)); return; }
+  e.preventDefault(); if (playing) setPlaying(false);
+  const d = (e.key === "ArrowRight" ? 1 : -1) * (e.shiftKey ? 10 : 1);
+  frame = Math.min(N - 1, Math.max(0, frame + d)); draw();
+});
+// Jump the explorer from elsewhere on the page.
+function openFrame(i, l, r) {
+  if (playing) setPlaying(false);
+  frame = i; if (l) left = l; if (r) right = r; draw();
+  $("explorer").scrollIntoView({behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start"});
+}
+draw(); setWipe(.5);
+
+/* ---------------- Numbers in the cards ---------------- */
+$("kShift").textContent = Math.max(...STY.map(s => Q[s].sync_shift_px_median)).toFixed(2) + " px";
+$("kEdge").textContent = Math.floor(100 * Math.min(...STY.map(s => Q[s].outline_edge_recall_3px))) + "%+";
+$("prompts").innerHTML = STY.map(s => `<span class="k">${esc(NAME[s].toLowerCase())}:</span> ${esc(D.prompts[s])}`).join("<br>");
+
+/* ---------------- Clip timeline ---------------- */
+const clip = $("clip");
+$("timeline").innerHTML = SEGS.map(([a, n, k, t]) =>
+  `<button style="flex:${n};background:${COL[k]}" data-t="${a / 24}"><b>${(a / 24).toFixed(1)} s</b>${k === "raw" ? "Raw sim" : "Raw | " + t}</button>`).join("");
+$("timeline").onclick = e => { const b = e.target.closest("button"); if (!b) return; clip.currentTime = +b.dataset.t + .01; clip.play().catch(() => {}); };
+
+/* ---------------- Reference images ---------------- */
+let refStyle = "style_1", lbFrame = null;
+$("reftabs").innerHTML = STY.map(s => `<button data-s="${s}">${dot(s)}${NAME[s]}</button>`).join("");
+function refs() {
+  document.querySelectorAll("#reftabs button").forEach(b => b.classList.toggle("on", b.dataset.s === refStyle));
+  const R = D.refs[refStyle];
+  const cell = (r, cls) => `<button class="${cls}" data-file="${esc(r.file)}" data-kind="${r.kind}" data-frame="${r.frame ?? ""}">
+    <img src="${esc(r.file)}" alt="${NAME[refStyle]} reference, ${r.kind === "swatches" ? "swatch sheet" : r.kind + " view at frame " + r.frame}" loading="lazy">
+    <span class="f">${r.kind === "swatches" ? "swatches" : "frame " + pad(r.frame)}</span></button>`;
+  $("refLevel").innerHTML = R.filter(r => r.kind === "level").map((r, j) => cell(r, j ? "lv" : "lv hero")).join("");
+  $("refChar").innerHTML = R.filter(r => r.kind !== "level").map(r => cell(r, r.kind === "char" ? "ch" : "swt")).join("");
+}
+$("reftabs").onclick = e => { const b = e.target.closest("button"); if (b) { refStyle = b.dataset.s; refs(); } };
+const lb = $("lb");
+function openRef(b) {
+  const k = b.dataset.kind, f = b.dataset.frame;
+  lbFrame = f === "" ? null : +f;
+  $("lbImg").src = b.dataset.file; $("lbImg").alt = b.querySelector("img").alt;
+  $("lbCap").textContent = k === "swatches"
+    ? `${NAME[refStyle]}: colour swatch sheet taken from the first FLUX edit, given to every later view.`
+    : `${NAME[refStyle]}: FLUX ${k === "level" ? "view of the level" : "character crop"} at frame ${f}.`;
+  $("lbGo").hidden = lbFrame === null;
+  lb.showModal();
+}
+["refLevel", "refChar"].forEach(id => $(id).onclick = e => { const b = e.target.closest("button"); if (b) openRef(b); });
+$("lbClose").onclick = () => lb.close();
+lb.onclick = e => { if (e.target === lb) lb.close(); };
+$("lbGo").onclick = () => { lb.close(); openFrame(lbFrame, "raw", refStyle); };
+refs();
+
+/* ---------------- Flicker: summary bars ---------------- */
+const SER = ["raw", ...STY];
+$("legend").innerHTML = SER.map(k => `<span><i class="sw" style="background:${COL[k]}"></i>${NAME[k]}${k === "raw" ? " (all frames)" : ""}</span>`).join("");
+const val = (k, m) => k === "raw" ? Q.raw["flicker_" + m] : Q[k].in_clip["flicker_" + m];
+const MET = [["level", "Level flicker"], ["character", "Character flicker"]];
+const vmax = Math.max(...MET.flatMap(([m]) => SER.map(k => val(k, m))));
+$("mbars").innerHTML = MET.map(([m, t]) => `<div class="mrow"><div class="name">${t}</div><div class="fills">${
+  SER.map(k => `<div class="fill" style="width:${(100 * val(k, m) / vmax).toFixed(1)}%;background:${COL[k]}" title="${NAME[k]}">${val(k, m).toFixed(2)}</div>`).join("")}</div></div>`).join("");
+
+/* ---------------- Flicker: per-frame charts, drawn at their real width ---------------- */
+const tip = $("tip");
+function chart(svg, key) {
+  const W = svg.clientWidth || 400, H = 220, m = {l: 28, r: 6, t: 20, b: 22};
+  const ymax = Math.ceil(Math.max(...SER.map(k => Math.max(...D.flicker[k][key]))));
+  const n = D.flicker.raw[key].length;                                   // 239 transitions
+  const x = i => m.l + i / (n - 1) * (W - m.l - m.r), y = v => H - m.b - v / ymax * (H - m.t - m.b);
+  const step = ymax > 6 ? 2 : 1, ticks = []; for (let v = 0; v <= ymax; v += step) ticks.push(v);
+  const lab = (t, long) => W < 300 ? t.slice(0, 5) : W < 480 ? t : long;           // band labels shrink with the chart
+  const bands = SEGS.slice(1).map(([a, len, k, t]) => `<rect x="${x(a)}" y="${m.t}" width="${x(a + len - 1) - x(a)}" height="${H - m.t - m.b}" fill="${COL[k]}" opacity=".08"/>
+    <text x="${(x(a) + x(a + len - 1)) / 2}" y="${m.t - 6}" text-anchor="middle">${lab(t, t + " in clip")}</text>`).join("")
+    + `<text x="${(x(0) + x(SPLIT - 1)) / 2}" y="${m.t - 6}" text-anchor="middle">${lab("raw only", "raw only in clip")}</text>`;
+  const grid = ticks.map(v => `<line class="g" x1="${m.l}" x2="${W - m.r}" y1="${y(v)}" y2="${y(v)}"/><text x="${m.l - 6}" y="${y(v) + 3.5}" text-anchor="end">${v}</text>`).join("");
+  const xt = [0, 60, 120, 180, 238].map(i => `<text x="${x(i)}" y="${H - 6}" text-anchor="middle">${i}</text>`).join("");
+  const lines = SER.map(k => `<path fill="none" stroke="${COL[k]}" stroke-width="${k === "raw" ? 1.5 : 2}" ${k === "raw" ? 'stroke-dasharray="4 3"' : ""} stroke-linejoin="round"
+    d="${D.flicker[k][key].map((v, i) => (i ? "L" : "M") + x(i).toFixed(1) + " " + y(v).toFixed(1)).join("")}"/>`).join("");
+  svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+  svg.innerHTML = bands + grid + xt + lines +
+    `<line class="xh" y1="${m.t}" y2="${H - m.b}" stroke="var(--mute)" style="display:none"/>` +
+    SER.map(k => `<circle r="4" fill="${COL[k]}" stroke="var(--panel)" stroke-width="2" style="display:none"/>`).join("") +
+    `<rect x="${m.l}" y="${m.t}" width="${W - m.l - m.r}" height="${H - m.t - m.b}" fill="transparent" style="cursor:pointer"/>`;
+  const xh = svg.querySelector(".xh"), dots = svg.querySelectorAll("circle");
+  const at = e => { const r = svg.getBoundingClientRect();
+    return Math.round(Math.min(n - 1, Math.max(0, ((e.clientX - r.left) - m.l) / (W - m.l - m.r) * (n - 1)))); };
+  svg.onpointermove = e => { const i = at(e);
+    xh.setAttribute("x1", x(i)); xh.setAttribute("x2", x(i)); xh.style.display = "";
+    SER.forEach((k, j) => { dots[j].setAttribute("cx", x(i)); dots[j].setAttribute("cy", y(D.flicker[k][key][i])); dots[j].style.display = ""; });
+    tip.innerHTML = `<b>frame ${i} to ${i + 1}</b><br><span style="color:var(--mute)">${segment(i)}</span>` +
+      SER.map(k => `<div class="r"><i class="sw" style="background:${COL[k]}"></i>${NAME[k]} ${D.flicker[k][key][i].toFixed(2)}</div>`).join("") +
+      `<span style="color:var(--mute)">click to open in the explorer</span>`;
+    tip.style.display = "block";
+    tip.style.left = Math.min(innerWidth - tip.offsetWidth - 8, e.clientX + 14) + "px";
+    tip.style.top = Math.min(innerHeight - tip.offsetHeight - 8, e.clientY + 14) + "px"; };
+  svg.onpointerleave = () => { xh.style.display = "none"; dots.forEach(d => d.style.display = "none"); tip.style.display = "none"; };
+  svg.onclick = e => { tip.style.display = "none"; openFrame(at(e)); };
+}
+const drawCharts = () => { chart($("cLevel"), "level"); chart($("cChar"), "character"); };
+const chartObs = new ResizeObserver(drawCharts);
+chartObs.observe($("cLevel"));
+}
+</script>
+</body>
+</html>

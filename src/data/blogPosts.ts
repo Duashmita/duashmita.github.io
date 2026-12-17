@@ -12,6 +12,16 @@ export type BlogPost = {
 
 export const blogPosts: BlogPost[] = [
   {
+    slug: "one-physics-sim-three-art-styles",
+    title: "One Physics Sim, Three Art Styles",
+    excerpt: "A greybox physics sim of one running character, repainted frame by frame as photoreal, anime and claymation by a neural renderer. Scrub every frame, compare any two passes, and see the reference images each style came from.",
+    date: "2026-12-17",
+    readTime: "5 min read",
+    tags: ["Neural Rendering", "Simulation", "RobotDLSS", "Genesis"],
+    url: "/robotdlss-restyle/",
+    content: "A greybox physics sim of one running character, repainted frame by frame as photoreal, anime and claymation by a neural renderer.",
+  },
+  {
     slug: "where-prompt-words-act-in-a-diffusion-model",
     title: "Where Do Prompt Words Act in a Diffusion Model?",
     excerpt: "An interpretability probe of Qwen-Image: which prompt words the model listens to, when the picture gets decided, and whether random noise words actually make images more varied.",

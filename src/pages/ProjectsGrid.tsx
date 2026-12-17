@@ -23,6 +23,9 @@ import engramOcean from "@/assets/engram/engram-1.png";
 import qwenGrid from "@/assets/qwen-image/qwen-image-grid.jpg";
 import qwenDiversity from "@/assets/qwen-image/qwen-diversity.jpg";
 import qwenAttention from "@/assets/qwen-image/qwen-attention.jpg";
+import rdSplit from "@/assets/robotdlss/robotdlss-split.jpg";
+import rdStyles from "@/assets/robotdlss/robotdlss-styles.jpg";
+import rdReference from "@/assets/robotdlss/robotdlss-reference.jpg";
 import engramSystem from "@/assets/engram/engram-4.png";
 import engramSession from "@/assets/engram/engram-2.png";
 
@@ -79,6 +82,25 @@ const projectsData: ProjectData[] = [
     date: "Fall 2026",
     images: [qwenAttention, qwenDiversity, qwenGrid],
     link: "https://duashmita.github.io/qwen-image-interp/",
+    linkLabel: "read the blog",
+    github: "#",
+  },
+  {
+    title: "One Physics Sim, Three Art Styles",
+    description: "A greybox Genesis sim of one running character, repainted frame by frame as photoreal, anime and claymation by the RobotDLSS neural renderer",
+    bulletPoints: [
+      "Built a 10 s greybox level in Genesis: one humanoid on a curved path, smooth third-person camera, 240 frames with depth, instance ids and camera pose",
+      "Turned text prompts into style references with FLUX.2 [klein], since RobotDLSS only takes images, then rendered every frame at 1280x720",
+      "Styled frames stay within 0.09 px of the sim and keep 97%+ of the character's outline within 3 px",
+      "Measured flicker per frame with motion removed (exact depth and pose for the level, optical flow for the character)",
+      "Whole run cost $2.46 on one H200; the blog post has a frame-by-frame explorer with a wipe between any two passes",
+    ],
+    tags: ["Neural Rendering", "Simulation", "Evaluation"],
+    techStack: ["Python", "Genesis", "RobotDLSS", "FLUX.2", "FFmpeg"],
+    contributors: ["Ashmita Dua"],
+    date: "Dec 2026",
+    images: [rdSplit, rdStyles, rdReference],
+    link: "https://duashmita.github.io/robotdlss-restyle/",
     linkLabel: "read the blog",
     github: "#",
   },

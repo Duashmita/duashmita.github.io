@@ -11,6 +11,11 @@ import qwenGrid      from "@/assets/qwen-image/qwen-image-grid.jpg";
 import qwenDiversity from "@/assets/qwen-image/qwen-diversity.jpg";
 import qwenAttention from "@/assets/qwen-image/qwen-attention.jpg";
 
+// RobotDLSS restyle demo
+import rdSplit       from "@/assets/robotdlss/robotdlss-split.jpg";
+import rdStyles      from "@/assets/robotdlss/robotdlss-styles.jpg";
+import rdReference   from "@/assets/robotdlss/robotdlss-reference.jpg";
+
 // Pewter
 import pewterMain     from "@/assets/pewter-main.png";
 import pewterDiagram  from "@/assets/pewter-diagram.png";
@@ -105,6 +110,37 @@ const projects: Project[] = [
         figure: true,
         description:
           "Early tokens win: the priming phrase rises to 46% of attention while topic words fall to 16%, and the image mostly takes shape in the first 2 of 8 steps. Noise injected straight into the prompt is mostly absorbed (DINOv2: wedding dress 0.27 vs 0.28), so real variety has to start upstream, in text.",
+      },
+    ],
+  },
+  {
+    title: "One physics sim, three art styles",
+    slogan: "Repainting a greybox Genesis sim as photoreal, anime and claymation with a neural renderer",
+    skills: "Neural Rendering + Simulation + Video Evaluation",
+    date: "Dec 2026 · Sole author",
+    badge: "Frame explorer",
+    liveUrl: "https://duashmita.github.io/robotdlss-restyle/",
+    sections: [
+      {
+        image: rdSplit,
+        imageAlt: "The same frame split down the middle: flat grey sim on the left, photoreal render on the right",
+        label: "problem",
+        description:
+          "Game sims start as flat grey boxes. Can a neural renderer give one run a finished look from a text prompt, while the geometry, camera and motion stay exactly as simulated? I built a 10 s greybox level in Genesis with one humanoid on a curved path and a smooth third-person camera.",
+      },
+      {
+        image: rdReference,
+        imageAlt: "Anime-style reference image of the level that the renderer was given",
+        label: "approach",
+        description:
+          "RobotDLSS has no text input, so each prompt goes to FLUX.2 [klein], which repaints a few sim views into 8 style references. RobotDLSS then renders all 240 frames from the sim's colour, depth, instance ids and camera pose, about 3 minutes per style on one H200.",
+      },
+      {
+        image: rdStyles,
+        imageAlt: "Four versions of one frame: raw sim, photoreal, anime and claymation",
+        label: "result",
+        description:
+          "Styled frames sit within 0.09 px of the sim and keep 97%+ of the character's outline within 3 px. Flicker is 3 to 4 times the flat sim's, partly texture. The whole run cost $2.46 of GPU time. The write-up has a frame-by-frame explorer.",
       },
     ],
   },

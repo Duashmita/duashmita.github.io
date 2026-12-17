@@ -1,4 +1,5 @@
 import Navbar from "@/components/Navbar";
+import { parseLocalDate } from "@/lib/utils";
 import Footer from "@/components/Footer";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -82,7 +83,7 @@ const BlogPostPage = () => {
             <div className="flex flex-wrap items-center gap-4 text-sm text-muted-foreground font-mono">
               <span className="flex items-center gap-1">
                 <Calendar className="h-4 w-4" />
-                {new Date(post.date).toLocaleDateString("en-US", {
+                {parseLocalDate(post.date).toLocaleDateString("en-US", {
                   month: "short",
                   day: "numeric",
                   year: "numeric",

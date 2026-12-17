@@ -1,4 +1,5 @@
 import { Link } from "react-router-dom";
+import { parseLocalDate } from "@/lib/utils";
 import { Calendar, Clock, ArrowRight, BookOpen } from "lucide-react";
 import { blogPosts } from "@/data/blogPosts";
 import { Badge } from "@/components/ui/badge";
@@ -29,7 +30,7 @@ const BlogPreview = () => {
               <div className="flex items-center gap-2 mb-3 text-primary">
                 <BookOpen className="h-4 w-4" />
                 <span className="font-mono text-xs tracking-wider uppercase">
-                  {new Date(post.date).toLocaleDateString("en-US", {
+                  {parseLocalDate(post.date).toLocaleDateString("en-US", {
                     month: "short",
                     day: "numeric",
                     year: "numeric",

@@ -12,6 +12,16 @@ export type BlogPost = {
 
 export const blogPosts: BlogPost[] = [
   {
+    slug: "sam-edits-splat-you-can-rearrange",
+    title: "SAM Edits: A Gaussian Splat You Can Rearrange",
+    excerpt: "Mostly pictures. A Gaussian-splat capture of a real room, split into separate measured 3D objects with SAM2 masks lifted across 12 views, then restaged by language with a VLM checking every placement. SIGGRAPH '26 World Labs Hackathon, with Manas Vardhan and Soorya Narayanan.",
+    date: "2026-12-17",
+    readTime: "1 min read",
+    tags: ["Gaussian Splatting", "3D Segmentation", "SAM2", "VLMs"],
+    url: "/sam-edits/",
+    content: "A Gaussian-splat capture of a real room, split into separate measured 3D objects and restaged by language.",
+  },
+  {
     slug: "one-physics-sim-three-art-styles",
     title: "One Physics Sim, Three Art Styles",
     excerpt: "A greybox physics sim of one running character, repainted frame by frame as photoreal, anime and claymation by a neural renderer. Scrub every frame, compare any two passes, and see the reference images each style came from.",

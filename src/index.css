@@ -152,6 +152,10 @@
   }
   .link-underline:hover { background-size: 100% 2px; }
 
+  /* hero dinosaur: a quick hop when clicked */
+  @keyframes dino-hop { 0%,100% { transform: translateY(0) } 45% { transform: translateY(-70px) } }
+  .dino-hop { animation: dino-hop .5s cubic-bezier(.3,.7,.4,1); }
+
   /* scroll reveal — elements start hidden, animate in when observed */
   .scroll-reveal {
     opacity: 0;

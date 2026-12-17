@@ -1,5 +1,10 @@
 import { Button } from "@/components/ui/button";
 import { Link } from "react-router-dom";
+import { LensImage, ProjectMedia, type Media } from "./ProjectMedia";
+import pewter1 from "@/assets/pewter-1.jpg";
+import pewter2 from "@/assets/pewter-2.jpg";
+import engramPipeline from "@/assets/engram/engram-5.png";
+import engramTranscript from "@/assets/engram/engram-6.png";
 
 // MG3 world-model memory
 import mg3Mirror     from "@/assets/mg3/mirror-pair.png";
@@ -33,6 +38,8 @@ interface Section {
   description: string;
   /** figures/plots read better on white than flush against the dark theme */
   figure?: boolean;
+  /** optional video / interactive version; the image stays as the fallback and alt text */
+  media?: Media;
 }
 
 interface Project {
@@ -57,6 +64,7 @@ const projects: Project[] = [
       {
         image: mg3Mirror,
         imageAlt: "Mirror test: the outbound frame next to the frame generated after walking back",
+        media: { kind: "video", src: "/world-model-memory/media/teaser.mp4", poster: "/world-model-memory/media/teaser.webp", caption: ["released model", "long-term memory off"] },
         label: "problem",
         description:
           "Interactive world models are said to remember: to hold a scene steady while you walk away and back. Matrix-Game 3.0 credits this to three mechanisms: a retrieved memory bank, a pinned “sink” frame and camera conditioning. Its report doesn't test any of them on its own.",
@@ -64,6 +72,7 @@ const projects: Project[] = [
       {
         image: mg3Curves,
         imageAlt: "Mirror LPIPS against frame separation for the baseline and the ablations",
+        media: { kind: "viz", name: "memwalk" },
         label: "approach",
         figure: true,
         description:
@@ -72,6 +81,7 @@ const projects: Project[] = [
       {
         image: mg3Forest,
         imageAlt: "Forest plot of paired LPIPS deltas for each ablation",
+        media: { kind: "viz", name: "forest" },
         label: "result",
         figure: true,
         description:
@@ -106,6 +116,7 @@ const projects: Project[] = [
       {
         image: qwenDiversity,
         imageAlt: "DINOv2 and CLIP distances between images for varied seeds versus varied noise words",
+        media: { kind: "viz", name: "diversity" },
         label: "result",
         figure: true,
         description:
@@ -124,6 +135,7 @@ const projects: Project[] = [
       {
         image: rdSplit,
         imageAlt: "The same frame split down the middle: flat grey sim on the left, photoreal render on the right",
+        media: { kind: "wipe", left: { label: "raw sim", src: "/robotdlss-restyle/media/raw.mp4" }, right: { label: "photoreal", src: "/robotdlss-restyle/media/style_1.mp4" } },
         label: "problem",
         description:
           "Game sims start as flat grey boxes. Can a neural renderer give one run a finished look from a text prompt, while the geometry, camera and motion stay exactly as simulated? I built a 10 s greybox level in Genesis with one humanoid on a curved path and a smooth third-person camera.",
@@ -131,6 +143,7 @@ const projects: Project[] = [
       {
         image: rdReference,
         imageAlt: "Anime-style reference image of the level that the renderer was given",
+        media: { kind: "switch", options: [ { label: "raw sim", src: "/robotdlss-restyle/media/raw.mp4" }, { label: "depth", src: "/robotdlss-restyle/media/depth.mp4" }, { label: "instance ids", src: "/robotdlss-restyle/media/ids.mp4" }, { label: "photoreal", src: "/robotdlss-restyle/media/style_1.mp4" }, { label: "anime", src: "/robotdlss-restyle/media/style_2.mp4" }, { label: "claymation", src: "/robotdlss-restyle/media/style_3.mp4" } ] },
         label: "approach",
         description:
           "RobotDLSS has no text input, so each prompt goes to FLUX.2 [klein], which repaints a few sim views into 8 style references. RobotDLSS then renders all 240 frames from the sim's colour, depth, instance ids and camera pose, about 3 minutes per style on one H200.",
@@ -138,6 +151,7 @@ const projects: Project[] = [
       {
         image: rdStyles,
         imageAlt: "Four versions of one frame: raw sim, photoreal, anime and claymation",
+        media: { kind: "viz", name: "flicker" },
         label: "result",
         description:
           "Styled frames sit within 0.09 px of the sim and keep 97%+ of the character's outline within 3 px. Flicker is 3 to 4 times the flat sim's, partly texture. The whole run cost $2.46 of GPU time. The write-up has a frame-by-frame explorer.",
@@ -169,6 +183,7 @@ const projects: Project[] = [
       {
         image: engramSession,
         imageAlt: "Session window showing NPC memories across conversations",
+        media: { kind: "gallery", images: [ { src: engramSession, alt: "Session window showing NPC memories across conversations" }, { src: engramPipeline, alt: "Pipeline trace of each player turn" }, { src: engramTranscript, alt: "Transcript of a conversation with the NPC" } ] },
         label: "result",
         description:
           "Trait-consistent cognitive diversity without manual scripting. Memory retrieval errors reduced by ~54%. NPCs with identical experiences form structurally different memories based on who they are. Published at FDG 2026 with D. Kriplani and K. Devgan.",
@@ -186,6 +201,7 @@ const projects: Project[] = [
       {
         image: pewterMain,
         imageAlt: "Pewter Platformer main interface",
+        media: { kind: "gallery", images: [ { src: pewterMain, alt: "Pewter Platformer title screen" }, { src: pewter1, alt: "Problem statement: the agent was stuck in a validation loop" } ] },
         label: "problem",
         description:
           "Pewter's level-design agent fell into a validation loop. It kept asking questions to confirm its design without calling any tool, so it never actually changed the level.",
@@ -193,6 +209,7 @@ const projects: Project[] = [
       {
         image: pewterDiagram,
         imageAlt: "Pewter system diagram",
+        media: { kind: "gallery", images: [ { src: pewter2, alt: "Pewter level editor with the design assistant chat" }, { src: pewterDiagram, alt: "Pewter system diagram" } ] },
         label: "solution",
         description:
           "Rewrote the system prompt to be action-first, and added a lightweight conversation-state guardrail that limits repeated follow-up questions and resets on tool calls. Now running user studies of LLM-assisted level design against a no-assistant baseline.",
@@ -200,6 +217,7 @@ const projects: Project[] = [
       {
         image: pewterAccuracy,
         imageAlt: "Pewter accuracy results",
+        media: { kind: "viz", name: "loops" },
         label: "result",
         description:
           "Benchmarked over 30+ scenarios: loop-rate 78.7% → 46.3%, a 41% cut in validation-loop errors. Recognised with the Dean's Award, Baskin School of Engineering.",
@@ -264,14 +282,9 @@ const Projects = () => {
                         className={`grid md:grid-cols-2 gap-12 items-center scroll-reveal reveal-delay-${Math.min(sectionIndex + 1, 4)}`}
                       >
                         <div className={isEven ? "md:order-1" : "md:order-2"}>
-                          <img
-                            src={section.image}
-                            alt={section.imageAlt}
-                            loading="lazy"
-                            className={`w-full rounded-lg border border-border transition-transform duration-500 hover:scale-[1.015] ${
-                              section.figure ? "bg-white p-3 max-h-[340px] object-contain mx-auto" : ""
-                            }`}
-                          />
+                          {section.media
+                            ? <ProjectMedia media={section.media} />
+                            : <LensImage src={section.image} alt={section.imageAlt} figure={section.figure} />}
                         </div>
                         <div className={isEven ? "md:order-2" : "md:order-1"}>
                           <p className="eyebrow mb-3">{section.label}</p>

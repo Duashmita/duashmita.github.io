@@ -1,42 +1,21 @@
 import { Github, Linkedin, Mail, Twitter } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import MazeGame from "./MazeGame";
+import { HeroRun } from "./PixelDino";
 
-const Hero = () => (
-  <section
-    className="relative overflow-hidden min-h-screen"
-    style={{ background: "#060b18" }}
-  >
-    {/* 1. Full-screen maze game — positions itself absolutely */}
-    <MazeGame />
+// Hero: the blue layout from before the full-screen maze game (commit 14c7ed6),
+// with the current 2026 wording and tagline kept. The bottom strip is a small
+// scroll-driven scene (HeroRun): the dinosaur runs and jumps as you scroll.
+// MazeGame.tsx is no longer imported here but is left in the repo.
+const Hero = () => {
+  // Shared look for the four social icon buttons.
+  const iconBtn =
+    "bg-primary-foreground/10 border-primary-foreground/30 hover:bg-primary-foreground/20 text-primary-foreground h-12 w-12 hover:scale-110 transition-transform";
 
-    {/* 2. Gradient overlay — dark on left for text legibility, transparent right */}
-    <div
-      className="absolute inset-0 z-10 pointer-events-none"
-      style={{
-        background: `linear-gradient(
-          105deg,
-          hsl(220,90%,6%) 0%,
-          hsl(220,90%,6%) 26%,
-          hsla(220,88%,7%,0.82) 42%,
-          hsla(220,88%,7%,0.25) 60%,
-          transparent 72%
-        )`
-      }}
-    />
-
-    {/* 3. Top edge fade so navbar blends in */}
-    <div
-      className="absolute inset-x-0 top-0 h-28 z-10 pointer-events-none"
-      style={{ background: "linear-gradient(to bottom, hsl(220,90%,6%) 0%, transparent 100%)" }}
-    />
-
-    {/* 4. Text content — vertically centred, left-aligned */}
-    {/* pointer-events-none so mouse events pass through to the canvas game below */}
-    <div className="relative z-20 flex items-center min-h-screen pointer-events-none">
-      <div className="container mx-auto max-w-6xl px-0 pl-4 md:pl-10 py-24">
-        <div className="max-w-lg">
-
+  return (
+    <section className="relative bg-primary overflow-hidden px-4">
+      <div className="container mx-auto max-w-6xl px-0 pt-20 pb-44 md:pt-24 md:pb-60">
+        {/* pt clears the fixed navbar */}
+        <div className="max-w-2xl pt-8 md:pt-12 pl-4 md:pl-8">
           <h1 className="font-display text-4xl md:text-6xl font-bold text-primary-foreground mb-6 leading-tight">
             hi! I am ashmita
           </h1>
@@ -54,39 +33,34 @@ const Hero = () => (
             </p>
           </div>
 
-          {/* re-enable pointer events for clickable buttons only */}
-          <div className="flex gap-4 pointer-events-auto">
-            <Button variant="outline" size="icon" asChild
-              className="bg-primary-foreground/10 border-primary-foreground/30 hover:bg-primary-foreground/20 text-primary-foreground h-12 w-12 hover:scale-110 transition-transform">
-              <a href="https://www.linkedin.com/in/duashmita/" target="_blank" rel="noopener noreferrer">
+          <div className="flex gap-4">
+            <Button variant="outline" size="icon" asChild className={iconBtn}>
+              <a href="https://www.linkedin.com/in/duashmita/" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn">
                 <Linkedin className="h-6 w-6" />
               </a>
             </Button>
-            <Button variant="outline" size="icon" asChild
-              className="bg-primary-foreground/10 border-primary-foreground/30 hover:bg-primary-foreground/20 text-primary-foreground h-12 w-12 hover:scale-110 transition-transform">
-              <a href="mailto:duashmita@gmail.com">
+            <Button variant="outline" size="icon" asChild className={iconBtn}>
+              <a href="mailto:duashmita@gmail.com" aria-label="Email">
                 <Mail className="h-6 w-6" />
               </a>
             </Button>
-            <Button variant="outline" size="icon" asChild
-              className="bg-primary-foreground/10 border-primary-foreground/30 hover:bg-primary-foreground/20 text-primary-foreground h-12 w-12 hover:scale-110 transition-transform">
-              <a href="https://github.com/duashmita" target="_blank" rel="noopener noreferrer">
+            <Button variant="outline" size="icon" asChild className={iconBtn}>
+              <a href="https://github.com/duashmita" target="_blank" rel="noopener noreferrer" aria-label="GitHub">
                 <Github className="h-6 w-6" />
               </a>
             </Button>
-            <Button variant="outline" size="icon" asChild
-              className="bg-primary-foreground/10 border-primary-foreground/30 hover:bg-primary-foreground/20 text-primary-foreground h-12 w-12 hover:scale-110 transition-transform">
-              <a href="https://x.com/duashmita" target="_blank" rel="noopener noreferrer">
+            <Button variant="outline" size="icon" asChild className={iconBtn}>
+              <a href="https://x.com/duashmita" target="_blank" rel="noopener noreferrer" aria-label="X">
                 <Twitter className="h-6 w-6" />
               </a>
             </Button>
           </div>
-
         </div>
       </div>
-    </div>
 
-  </section>
-);
+      <HeroRun />
+    </section>
+  );
+};
 
 export default Hero;

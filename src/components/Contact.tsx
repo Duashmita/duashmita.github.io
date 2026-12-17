@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
 
@@ -50,30 +50,20 @@ const Contact = () => {
   return (
     <section id="contact" className="py-24 px-4">
       <div className="container mx-auto max-w-2xl">
-        <div className="text-center mb-12">
-          <h2 className="mb-4">get in touch</h2>
-          <p className="text-muted-foreground text-lg">
-            have a project in mind? let's work together!
-          </p>
+        <div className="text-center mb-10 scroll-reveal">
+          <p className="eyebrow mb-2">contact</p>
+          <h2 className="mb-5">say hi</h2>
+          <a
+            href="mailto:duashmita@gmail.com"
+            className="inline-flex items-center gap-2 rounded-full border border-border px-4 py-2 text-sm text-foreground hover:border-primary hover:text-primary transition-colors"
+          >
+            duashmita@gmail.com
+          </a>
         </div>
-        
-        <Card>
+
+        <Card className="scroll-reveal">
           <CardHeader>
-            <CardTitle>send me a message</CardTitle>
-            <CardDescription>
-              <div className="space-y-4 mt-4">
-                <div className="flex items-center gap-3">
-                  <span className="text-sm text-muted-foreground">email:</span>
-                  <a href="mailto:duashmita@gmail.com" className="text-foreground hover:text-primary transition-colors">
-                    duashmita@gmail.com
-                  </a>
-                </div>
-                <div className="flex items-center gap-3">
-                  <span className="text-sm text-muted-foreground">location:</span>
-                  <span className="text-foreground">santa cruz, california</span>
-                </div>
-              </div>
-            </CardDescription>
+            <CardTitle className="text-lg">or leave a message</CardTitle>
           </CardHeader>
           <CardContent>
             <form onSubmit={handleSubmit} className="space-y-4">

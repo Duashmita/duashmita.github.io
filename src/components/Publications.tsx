@@ -1,6 +1,7 @@
-import { ExternalLink } from "lucide-react";
+import { ExternalLink, ArrowRight } from "lucide-react";
+import { Link } from "react-router-dom";
 
-interface Publication {
+export interface Publication {
   title: string;
   authors: string;
   venue: string;
@@ -10,7 +11,7 @@ interface Publication {
   links?: { label: string; href: string }[];
 }
 
-const publications: Publication[] = [
+export const publications: Publication[] = [
   {
     title: "How and What Does a World Model Remember?",
     authors: "A. Dua (sole author)",
@@ -46,14 +47,14 @@ const publications: Publication[] = [
     title:
       "From Anonymous Shapes to Named Places: A Tool for Braille and Place-Semantic Annotation of Tactile Maps",
     authors: "L. Liu, A. Dua, J. Qu, D. T. Lee, L. H. Gilpin",
-    venue: "arXiv:2608.23820",
+    venue: "ACM ASSETS 2026 (demo track)",
     year: "2026",
     summary: "A tool for adding braille labels and place semantics to tactile maps.",
     links: [{ label: "arxiv", href: "https://arxiv.org/abs/2608.23820" }],
   },
 ];
 
-const Authors = ({ text }: { text: string }) => {
+export const Authors = ({ text }: { text: string }) => {
   // bold my own name
   const parts = text.split(/(A\. Dua)/);
   return (
@@ -75,16 +76,21 @@ const Publications = () => {
   return (
     <section id="publications" className="py-20 px-4">
       <div className="container mx-auto max-w-6xl px-0">
-        <div className="mb-10 scroll-reveal">
-          <p className="eyebrow mb-2">papers</p>
-          <h2 className="text-foreground">publications</h2>
+        <div className="mb-10 flex items-end justify-between gap-4 scroll-reveal">
+          <div>
+            <p className="eyebrow mb-2">papers</p>
+            <h2 className="text-foreground">publications</h2>
+          </div>
+          <Link to="/publications" className="inline-flex items-center gap-2 text-sm font-medium text-primary hover:underline">
+            all publications <ArrowRight className="h-4 w-4" />
+          </Link>
         </div>
 
         <div className="divide-y divide-border border-y border-border">
           {publications.map((pub, i) => (
             <article
               key={pub.title}
-              className={`group grid md:grid-cols-[80px_1fr] gap-2 md:gap-8 py-7 scroll-reveal reveal-delay-${Math.min(i + 1, 4)}`}
+              className={`group grid md:grid-cols-[80px_1fr] gap-2 md:gap-8 py-5 scroll-reveal reveal-delay-${Math.min(i + 1, 4)}`}
             >
               <span className="font-mono text-sm text-muted-foreground pt-0.5">{pub.year}</span>
               <div>
@@ -105,7 +111,7 @@ const Publications = () => {
                 {pub.note?.includes(" · ") && (
                   <p className="text-xs text-muted-foreground mt-1">{pub.note.split(" · ").slice(1).join(" · ")}</p>
                 )}
-                <p className="text-muted-foreground leading-relaxed mt-3 max-w-3xl">{pub.summary}</p>
+                {/* summary kept in the data for reference, not shown: titles say enough */}
                 {pub.links && (
                   <div className="flex gap-4 mt-3">
                     {pub.links.map((l) => (

@@ -8,6 +8,8 @@ export type BlogPost = {
   content: string;
   /** standalone page for this post; list links and /blog/:slug go straight there */
   url?: string;
+  /** picture for the home-page card (a path under public/) */
+  cover?: string;
 };
 
 export const blogPosts: BlogPost[] = [
@@ -19,6 +21,7 @@ export const blogPosts: BlogPost[] = [
     readTime: "3 min read",
     tags: ["Sim-to-Real", "Neural Rendering", "RobotDLSS", "Genesis"],
     url: "/rollout-six-worlds/",
+    cover: "/rollout-six-worlds/media/hi_pick_lift_edges.jpg",
     content: "A Genesis robot sim repainted into six real scenes by a one-step diffusion renderer: alignment, stability and failure modes, all interactive.",
   },
   {
@@ -29,6 +32,7 @@ export const blogPosts: BlogPost[] = [
     readTime: "1 min read",
     tags: ["Gaussian Splatting", "3D Segmentation", "SAM2", "VLMs"],
     url: "/sam-edits/",
+    cover: "/sam-edits/media/cover.jpg",
     content: "A Gaussian-splat capture of a real room, split into separate measured 3D objects and restaged by language.",
   },
   {
@@ -39,6 +43,7 @@ export const blogPosts: BlogPost[] = [
     readTime: "5 min read",
     tags: ["Neural Rendering", "Simulation", "RobotDLSS", "Genesis"],
     url: "/robotdlss-restyle/",
+    cover: "/robotdlss-restyle/media/cover.jpg",
     content: "A greybox physics sim of one running character, repainted frame by frame as photoreal, anime and claymation by a neural renderer.",
   },
   {
@@ -49,6 +54,7 @@ export const blogPosts: BlogPost[] = [
     readTime: "6 min read",
     tags: ["Interpretability", "Diffusion Models", "Qwen-Image", "Evaluation"],
     url: "/qwen-image-interp/",
+    cover: "/qwen-image-interp/qwen-image-grid.jpg",
     content: "An interpretability probe of Qwen-Image: which prompt words the model listens to, when the picture gets decided, and whether random noise words actually make images more varied.",
   },
   {

@@ -10,6 +10,7 @@ import Blog from "./pages/Blog";
 import BlogPost from "./pages/BlogPost";
 import Resume from "./pages/Resume";
 import ProjectsGrid from "./pages/ProjectsGrid";
+import PublicationsPage from "./pages/PublicationsPage";
 import NotFound from "./pages/NotFound";
 import useScrollReveal from "./hooks/useScrollReveal";
 
@@ -36,6 +37,7 @@ const AppInner = () => {
           <Route path="/blog/:slug" element={<BlogPost />} />
           <Route path="/resume" element={<Resume />} />
           <Route path="/projects-grid" element={<ProjectsGrid />} />
+          <Route path="/publications" element={<PublicationsPage />} />
           {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
           <Route path="*" element={<NotFound />} />
         </Routes>

@@ -359,7 +359,22 @@ function show(v, k, i) {
 }
 // The stage overlay hides once both visible videos have a decoded frame.
 let ready = 0;
-[vL, vR].forEach(v => v.addEventListener("loadeddata", () => { if (++ready >= 2) $("load").hidden = true; }, {once: true}));
+// auto: the explorer should be playing whenever it is on screen. It starts true (unless the reader
+// prefers reduced motion) and turns false as soon as the reader pauses, scrubs or steps frames.
+let auto = !matchMedia("(prefers-reduced-motion: reduce)").matches, inView = true;
+[vL, vR].forEach(v => v.addEventListener("loadeddata", () => {
+  if (++ready < 2) return;
+  $("load").hidden = true;
+  if (auto && inView && !playing) setPlaying(true, false);
+}, {once: true}));
+// Pause while the explorer is scrolled out of view (saves battery), resume when it comes back.
+const viewObs = new IntersectionObserver(([en]) => {
+  inView = en.isIntersecting;
+  if (!auto || ready < 2) return;
+  if (inView && !playing) setPlaying(true, false);
+  else if (!inView && playing) setPlaying(false, false);
+}, {threshold: .25});
+viewObs.observe($("stage"));
 
 // Which part of the final clip a frame belongs to.
 function segment(i) {
@@ -421,7 +436,8 @@ function tick() {
   if (Math.abs(vR.currentTime - vL.currentTime) > 1 / 48) vR.currentTime = vL.currentTime;
   labels(); requestAnimationFrame(tick);
 }
-function setPlaying(on) {
+function setPlaying(on, user = true) {
+  if (user) auto = on;
   playing = on;
   $("playIcon").setAttribute("d", on ? "M3 2h4v12H3zM9 2h4v12H9z" : "M4 2l10 6-10 6z");
   $("play").setAttribute("aria-label", on ? "Pause" : "Play");

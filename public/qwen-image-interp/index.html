@@ -59,6 +59,16 @@ th{color:var(--mute);font-weight:600}
 .tabs button.on{border-color:var(--gold);color:var(--gold)}
 footer{margin-top:70px;color:var(--mute);font-size:14px;border-top:1px solid var(--line);padding-top:18px}
 @media (max-width:720px){.tldr,.two{grid-template-columns:1fr}.bar-row{grid-template-columns:110px 1fr}}
+.team{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}
+.team div{border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:14px}
+.team b{display:block;color:var(--ink);font-weight:600;margin-bottom:2px}
+.team span{color:var(--mute);font-size:13px}
+.based{margin-top:18px;border:1px solid var(--line);border-left:3px solid var(--blue);border-radius:10px;padding:14px 16px;font-size:15px}
+.based-k{font:12px ui-monospace,Menlo,monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);margin-bottom:6px}
+.based a{text-decoration:none}.based a:hover{text-decoration:underline}
+.based-a{color:var(--mute);font-size:13px;margin-top:4px}
+.based-d{color:var(--mute);font-size:14px;margin-top:8px}
+@media (max-width:720px){.team{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -67,7 +77,18 @@ footer{margin-top:70px;color:var(--mute);font-size:14px;border-top:1px solid var
 <div class="eyebrow">Blog · Dec 16, 2026 · Interpretability · Qwen-Image</div>
 <h1>Where do prompt words act in a diffusion model?</h1>
 <p class="lede">We slipped random "noise" words into image prompts and watched what an open-weight text-to-image model did with them: which words it paid attention to, when in the denoising process the picture got decided, and whether the noise actually made the images more varied.</p>
-<p class="meta"><b>Ashmita Dua</b>, Jenalee Nguyen, Naharin · CMPM 280G graduate seminar (design probe), UC Santa Cruz · presented Dec 4, 2026<br>My part: ran the mechanistic experiments, the demo runs and the data analysis and interpretation.</p>
+<p class="meta">By <b>Ashmita Dua</b>, <b>Jenalee Nguyen</b> and <b>Naharin</b> · CMPM 280G graduate seminar (design probe), UC Santa Cruz · presented Dec 4, 2026</p>
+<div class="team">
+  <div><b>Ashmita Dua</b><span>mechanistic experiments, demo runs, data analysis and interpretation, slides</span></div>
+  <div><b>Jenalee Nguyen</b><span>project direction, research space, diversity testing, demo runs, slides</span></div>
+  <div><b>Naharin</b><span>team member</span></div>
+</div>
+<div class="based">
+  <div class="based-k">Based on</div>
+  <a href="https://arxiv.org/abs/2603.19519"><b>Inducing Sustained Creativity and Diversity in Large Language Models</b></a>
+  <div class="based-a">Queenie Luo, Gary King, Michael Puett and Michael D. Smith, 2026 · <a href="https://arxiv.org/abs/2603.19519">arXiv:2603.19519</a> · <a href="https://gking.harvard.edu/quest">project page</a></div>
+  <div class="based-d">Their method primes an LLM with a random-noun phrase to get more diverse answers. We pointed the same trick at a diffusion model.</div>
+</div>
 
 <div class="tldr">
   <div class="card"><div class="big" style="color:var(--pink)">46%</div><div class="lbl">of attention goes to the priming phrase at the front of the prompt by the last step. Topic words fall to 16%.</div></div>
@@ -156,6 +177,12 @@ footer{margin-top:70px;color:var(--mute);font-size:14px;border-top:1px solid var
   <li><b>Fidelity vs. diversity.</b> Score topic faithfulness (CLIP-to-topic plus human ratings) next to diversity, so off-topic drift does not count as "variety".</li>
   <li><b>Position and syntax (RQ1, RQ2).</b> Move the noise word to the middle and end, swap parts of speech, and track attention and representations through the layers.</li>
   <li><b>Attention is one window.</b> Attention share shows where the model looks, not proof of what it uses. Activation patching on the text tokens would test that causally.</li>
+</ul>
+
+<h2><span class="n">08</span>References and credits</h2>
+<ul>
+  <li>Queenie Luo, Gary King, Michael Puett and Michael D. Smith. <a href="https://arxiv.org/abs/2603.19519">Inducing Sustained Creativity and Diversity in Large Language Models</a>. arXiv:2603.19519, 2026. The priming-phrase idea this probe builds on.</li>
+  <li>Team: Ashmita Dua, Jenalee Nguyen and Naharin. CMPM 280G, UC Santa Cruz, Fall 2026.</li>
 </ul>
 
 <footer>

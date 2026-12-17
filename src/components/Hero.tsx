@@ -4,7 +4,7 @@ import { HeroRun } from "./PixelDino";
 
 // Hero: the blue layout from before the full-screen maze game (commit 14c7ed6),
 // with the current 2026 wording and tagline kept. The bottom strip is a small
-// scroll-driven scene (HeroRun): the dinosaur runs and jumps as you scroll.
+// HeroRun draws the ground line; the duck on it (ScrollRunner) leaps down to the bottom bar as you scroll.
 // MazeGame.tsx is no longer imported here but is left in the repo.
 const Hero = () => {
   // Shared look for the four social icon buttons.
@@ -13,14 +13,14 @@ const Hero = () => {
 
   return (
     <section className="relative bg-primary overflow-hidden px-4">
-      <div className="container mx-auto max-w-6xl px-0 pt-20 pb-44 md:pt-24 md:pb-60">
+      <div className="container mx-auto max-w-6xl px-0 pt-16 pb-28 md:pt-20 md:pb-36">
         {/* pt clears the fixed navbar */}
-        <div className="max-w-2xl pt-8 md:pt-12 pl-4 md:pl-8">
-          <h1 className="font-display text-4xl md:text-6xl font-bold text-primary-foreground mb-6 leading-tight">
+        <div className="max-w-2xl pt-4 md:pt-6 pl-4 md:pl-8">
+          <h1 className="font-display text-4xl md:text-6xl font-bold text-primary-foreground mb-4 leading-tight">
             hi! I am ashmita
           </h1>
 
-          <div className="space-y-4 mb-8">
+          <div className="space-y-4 mb-6">
             <p className="text-base md:text-lg text-primary-foreground/85 leading-relaxed">
               cs student at uc santa cruz researching how world models{" "}
               <span style={{ color: "hsl(var(--accent))" }}>remember</span>, and building

@@ -226,6 +226,10 @@ const projects: Project[] = [
   },
 ];
 
+// Projects kept in the data (and on the projects grid page) but hidden from the home page.
+const HIDDEN_ON_HOME = ["Engram", "Pewter"];
+const shown = projects.filter((p) => !HIDDEN_ON_HOME.includes(p.title));
+
 const Projects = () => {
   return (
     <section id="projects" className="pt-8 pb-16 px-4">
@@ -235,7 +239,7 @@ const Projects = () => {
           <h2 className="text-foreground">research &amp; projects</h2>
         </div>
         <div className="space-y-24">
-          {projects.map((project, index) => (
+          {shown.map((project, index) => (
             <div key={index}>
               <div className="space-y-6">
                 {/* sticky header */}
@@ -304,7 +308,7 @@ const Projects = () => {
                 </div>
               </div>
 
-              {index < projects.length - 1 && (
+              {index < shown.length - 1 && (
                 <div className="w-full h-px bg-muted-foreground/20 mt-24" />
               )}
             </div>

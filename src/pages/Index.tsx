@@ -10,10 +10,10 @@ import { ScrollRunner } from "@/components/PixelDino";
 
 // Sections the bottom runner marks with a cactus (id must match the section's id).
 const SECTIONS = [
+  { id: "blog-preview", label: "blog" },
   { id: "timeline", label: "timeline" },
   { id: "projects", label: "projects" },
   { id: "publications", label: "papers" },
-  { id: "blog-preview", label: "blog" },
   { id: "contact", label: "contact" },
 ];
 
@@ -23,10 +23,10 @@ const Index = () => {
     <div className="min-h-screen pb-14">
       <Navbar overHero />
       <Hero />
+      <BlogPreview />
       <News />
       <Projects />
       <Publications />
-      <BlogPreview />
       <Contact />
       <Footer />
       <ScrollRunner sections={SECTIONS} />

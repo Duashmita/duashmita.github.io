@@ -90,57 +90,31 @@ const arc = (dx: number, reach: number, h: number) =>
   Math.abs(dx) >= reach ? 0 : h * (1 - (dx / reach) ** 2);
 
 /* ---------------------------------------------------------------------------
-   HeroRun: the big dino on the hero's ground line. Scrolling the hero moves
-   him right; he jumps the cactus on the way. Click him to hop in place.
+   HeroRun: just the hero's ground line. The duck standing on it is drawn by
+   ScrollRunner (one fixed-position duck for the whole page), which finds this
+   line through its id.
    ------------------------------------------------------------------------- */
-export const HeroRun = () => {
-  const { y, step } = useScrollRun();
-  const box = useRef<HTMLDivElement>(null);
-  const [w, setW] = useState(800);
-  const [hop, setHop] = useState(false);
-  useEffect(() => {
-    const m = () => box.current && setW(box.current.offsetWidth);
-    m(); window.addEventListener("resize", m);
-    return () => window.removeEventListener("resize", m);
-  }, []);
+export const HeroRun = () => (
+  <div className="pointer-events-none absolute inset-x-0 bottom-0 h-28 md:h-36" aria-hidden="true">
+    {/* ground line with a few pebbles */}
+    <div id="hero-ground" className="absolute inset-x-0 bottom-3 h-[2px] bg-primary-foreground/35" />
+    <div className="absolute bottom-0 inset-x-0 h-3 opacity-40"
+      style={{ backgroundImage: "radial-gradient(hsl(var(--primary-foreground)) 1px, transparent 1.5px)", backgroundSize: "37px 9px" }} />
+  </div>
+);
 
-  const small = w < 640;
-  const D = small ? 78 : 130;                       // duck width in px
-  const q = Math.min(1, y / (small ? 260 : 420));  // progress through the hero
-  const x = w * (0.52 + 0.46 * q);                  // dino centre, runs off to the right
-  const cactusX = w * 0.8;
-  const lift = arc(x - cactusX, D * 0.95, D * 0.95);
-  const pose: Pose = lift > 2 ? "air" : step;
-
-  return (
-    <div ref={box} className="pointer-events-none absolute inset-x-0 bottom-0 h-40 md:h-56" aria-hidden="true">
-      {/* ground line with a few pebbles */}
-      <div className="absolute inset-x-0 bottom-3 h-[2px] bg-primary-foreground/35" />
-      <div className="absolute bottom-0 inset-x-0 h-3 opacity-40"
-        style={{ backgroundImage: "radial-gradient(hsl(var(--primary-foreground)) 1px, transparent 1.5px)", backgroundSize: "37px 9px" }} />
-      <div className="absolute bottom-3" style={{ left: cactusX - (small ? 14 : 22) }}>
-        <CactusSprite size={small ? 28 : 44} color="hsl(var(--primary-foreground) / 0.75)" />
-      </div>
-      <button
-        type="button"
-        onClick={() => { setHop(true); window.setTimeout(() => setHop(false), 520); }}
-        className="pointer-events-auto absolute bottom-3"
-        style={{ left: x - D / 2, transform: `translateY(${-lift}px)`, opacity: q >= 1 ? 0 : 1, transition: "opacity .3s" }}
-        aria-label="Make the duck jump"
-      >
-        {/* inner span carries the click hop so it doesn't fight the scroll lift */}
-        <span className={`block ${hop ? "dino-hop" : ""}`}>
-          <DinoSprite pose={hop ? "air" : pose} size={D} />
-        </span>
-      </button>
-    </div>
-  );
-};
+const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
+const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
+const ease = (t: number) => t * t * (3 - 2 * t); // smoothstep
 
 /* ---------------------------------------------------------------------------
-   ScrollRunner: once you leave the hero, a small dino runs along the bottom
-   of the screen as a reading-progress bar. Each cactus is a section of the
-   page; he jumps it as you scroll past, and clicking a cactus goes there.
+   ScrollRunner: one duck for the whole page, always facing and running left.
+   1. At the top he stands big on the hero's ground line, at the right.
+   2. Scrolling the first few hundred px, he leaps off the hero in an arc and
+      shrinks down onto the bottom bar, landing at its right end.
+   3. From there the bar is a reading-progress track run right to left. Each
+      cactus is a section of the page; he jumps it as you scroll past, and
+      clicking a cactus goes there.
    ------------------------------------------------------------------------- */
 export const ScrollRunner = ({ sections }: { sections: { id: string; label: string }[] }) => {
   const { y, step } = useScrollRun();
@@ -165,44 +139,75 @@ export const ScrollRunner = ({ sections }: { sections: { id: string; label: stri
     return () => ro.disconnect();
   }, [sections]);
 
+  const small = w < 640;
   const max = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
   const p = Math.min(1, y / max);
-  const pad = 28, track = w - pad * 2, D = w < 640 ? 34 : 42;
-  const x = pad + p * track;
-  // jump whichever cactus is closest
-  const lift = Math.max(0, ...marks.map((m) => arc(x - (pad + m.f * track), D * 1.1, D * 0.9)));
-  const pose: Pose = lift > 1 ? "air" : step;
-  const shown = y > 360;
+  const pad = 28, track = w - pad * 2;
+  const right = w - pad;                    // the bar starts at the right end...
+  const barX = right - p * track;           // ...and the duck runs left along it
+  const Dsmall = small ? 34 : 42, Dbig = small ? 60 : 96;
+
+  // leap progress: 0 = standing in the hero, 1 = landed on the bar
+  const t = clamp01(y / (small ? 220 : 320));
+  const e = ease(t);
+
+  // bottom edge of the duck, in viewport px from the top
+  const ground = document.getElementById("hero-ground")?.getBoundingClientRect().top ?? 0;
+  const barY = window.innerHeight - 8;
+  const startX = right - Dbig / 2 - (small ? 8 : 40);
+  let x = lerp(startX, barX, e);
+  let bottom = lerp(ground, barY, e) - Math.sin(Math.PI * t) * (small ? 90 : 140); // arc up, then down
+  const D = lerp(Dbig, Dsmall, e);
+
+  // once landed, jump whichever section cactus is closest
+  let lift = 0;
+  if (t >= 1) {
+    lift = Math.max(0, ...marks.map((m) => arc(barX - (right - m.f * track), D * 1.1, D * 0.9)));
+    x = barX;
+    bottom = barY - lift;
+  }
+  const airborne = (t > 0 && t < 1) || lift > 1;
+  const pose: Pose = airborne ? "air" : step;
+  const H = (D * DH) / DW;
 
   return (
-    <div
-      className="fixed inset-x-0 bottom-0 z-40 h-14 pointer-events-none transition-opacity duration-500"
-      style={{ opacity: shown ? 1 : 0 }}
-      aria-hidden={!shown}
-    >
-      <div className="absolute inset-x-0 bottom-0 h-14 bg-gradient-to-t from-background via-background/70 to-transparent" />
-      <div className="absolute bottom-2 h-px bg-border" style={{ left: pad, right: pad }} />
-      {/* the part already run is drawn in the accent colour */}
-      <div className="absolute bottom-2 h-px bg-primary" style={{ left: pad, width: p * track }} />
-      {marks.map((m) => (
-        <button
-          key={m.id}
-          type="button"
-          tabIndex={shown ? 0 : -1}
-          onClick={() => document.getElementById(m.id)?.scrollIntoView({ behavior: "smooth" })}
-          className="group pointer-events-auto absolute bottom-2 text-muted-foreground hover:text-primary"
-          style={{ left: pad + m.f * track - 8 }}
-          aria-label={`Go to ${m.label}`}
-        >
-          <CactusSprite size={16} />
-          <span className="absolute bottom-7 left-1/2 -translate-x-1/2 whitespace-nowrap rounded bg-popover px-2 py-0.5 font-mono text-[11px] text-foreground opacity-0 shadow transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100">
-            {m.label}
-          </span>
-        </button>
-      ))}
-      <div className="absolute bottom-2 text-primary" style={{ left: x - D / 2, transform: `translateY(${-lift}px)` }}>
+    <>
+      {/* the bar: fades in as the duck lands on it */}
+      <div
+        className="fixed inset-x-0 bottom-0 z-40 h-14 pointer-events-none"
+        style={{ opacity: e }}
+        aria-hidden={t < 1}
+      >
+        <div className="absolute inset-x-0 bottom-0 h-14 bg-gradient-to-t from-background via-background/70 to-transparent" />
+        <div className="absolute bottom-2 h-px bg-border" style={{ left: pad, right: pad }} />
+        {/* the part already run is drawn in the accent colour, growing from the right */}
+        <div className="absolute bottom-2 h-px bg-primary" style={{ right: pad, width: p * track }} />
+        {marks.map((m) => (
+          <button
+            key={m.id}
+            type="button"
+            tabIndex={t >= 1 ? 0 : -1}
+            onClick={() => document.getElementById(m.id)?.scrollIntoView({ behavior: "smooth" })}
+            className="group pointer-events-auto absolute bottom-2 text-muted-foreground hover:text-primary"
+            style={{ left: right - m.f * track - 8 }}
+            aria-label={`Go to ${m.label}`}
+          >
+            <CactusSprite size={16} />
+            <span className="absolute bottom-7 left-1/2 -translate-x-1/2 whitespace-nowrap rounded bg-popover px-2 py-0.5 font-mono text-[11px] text-foreground opacity-0 shadow transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100">
+              {m.label}
+            </span>
+          </button>
+        ))}
+      </div>
+
+      {/* the duck, mirrored so he faces left (the way he runs) */}
+      <div
+        className="fixed left-0 top-0 z-40 pointer-events-none"
+        style={{ transform: `translate(${x - D / 2}px, ${bottom - H}px) scaleX(-1)` }}
+        aria-hidden="true"
+      >
         <DinoSprite pose={pose} size={D} />
       </div>
-    </div>
+    </>
   );
 };

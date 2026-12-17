@@ -24,7 +24,7 @@ export const blogPosts: BlogPost[] = [
   {
     slug: "where-prompt-words-act-in-a-diffusion-model",
     title: "Where Do Prompt Words Act in a Diffusion Model?",
-    excerpt: "An interpretability probe of Qwen-Image: which prompt words the model listens to, when the picture gets decided, and whether random noise words actually make images more varied.",
+    excerpt: "An interpretability probe of Qwen-Image with Jenalee Nguyen and Naharin, building on Luo et al.'s Inducing Sustained Creativity and Diversity in LLMs: which prompt words the model listens to, when the picture gets decided, and whether random noise words actually make images more varied.",
     date: "2026-12-16",
     readTime: "6 min read",
     tags: ["Interpretability", "Diffusion Models", "Qwen-Image", "Evaluation"],

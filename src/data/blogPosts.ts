@@ -12,6 +12,16 @@ export type BlogPost = {
 
 export const blogPosts: BlogPost[] = [
   {
+    slug: "one-physics-rollout-six-real-worlds",
+    title: "One Physics Rollout, Six Real Worlds",
+    excerpt: "A Genesis robot sim repainted into six real scenes by a one-step diffusion renderer. Wipe between sim and output, test 2 mm alignment with a loupe, scrub stability charts and see exactly where the diffusion layer breaks.",
+    date: "2026-12-17",
+    readTime: "3 min read",
+    tags: ["Sim-to-Real", "Neural Rendering", "RobotDLSS", "Genesis"],
+    url: "/rollout-six-worlds/",
+    content: "A Genesis robot sim repainted into six real scenes by a one-step diffusion renderer: alignment, stability and failure modes, all interactive.",
+  },
+  {
     slug: "sam-edits-splat-you-can-rearrange",
     title: "SAM Edits: A Gaussian Splat You Can Rearrange",
     excerpt: "Mostly pictures. A Gaussian-splat capture of a real room, split into separate measured 3D objects with SAM2 masks lifted across 12 views, then restaged by language with a VLM checking every placement. SIGGRAPH '26 World Labs Hackathon, with Manas Vardhan and Soorya Narayanan.",

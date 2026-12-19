@@ -26,6 +26,16 @@ export const publications: Publication[] = [
     ],
   },
   {
+    title:
+      "“I didn't know it was this close”: TouchingSpace, an Audio-Haptic Map for Blind and Low-Vision Readers",
+    authors: "L. Liu, Y. Wang, J. Qu, A. Dua, D. T. Lee, L. H. Gilpin",
+    venue: "ACM CHI 2027, Pittsburgh",
+    note: "To appear",
+    year: "2027",
+    summary: "An audio-haptic map that helps blind and low-vision readers explore spatial layouts.",
+    links: [{ label: "arxiv", href: "https://arxiv.org/abs/2609.36404" }],
+  },
+  {
     title: "Engram: Personality-Parameterized Schema Memory for NPC Cognitive Diversity",
     authors: "A. Dua, D. Kriplani, K. Devgan",
     venue: "Foundations of Digital Games (FDG 2026), Copenhagen",
@@ -33,15 +43,6 @@ export const publications: Publication[] = [
     summary:
       "Big Five traits parameterize Prolog memory-encoding rules, so agents form different memories from identical experiences.",
     links: [{ label: "demo", href: "https://duashmita.github.io/engram" }],
-  },
-  {
-    title:
-      "“I didn't know how to read a map, but now I can”: TouchingSpace, an Audio-Haptic Map for Blind and Low-Vision Readers",
-    authors: "L. Liu, Y. Wang, J. Qu, A. Dua, D. T. Lee, L. H. Gilpin",
-    venue: "arXiv:2609.36404",
-    year: "2026",
-    summary: "An audio-haptic map that helps blind and low-vision readers explore spatial layouts.",
-    links: [{ label: "arxiv", href: "https://arxiv.org/abs/2609.36404" }],
   },
   {
     title:

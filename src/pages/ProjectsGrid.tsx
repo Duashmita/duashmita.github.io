@@ -142,7 +142,7 @@ const projectsData: ProjectData[] = [
     title: "TouchingSpace",
     description: "Audio-haptic and tactile maps for blind and low-vision readers",
     bulletPoints: [
-      "Co-authored two arXiv papers: an audio-haptic map, and a braille / place-semantic annotation tool for tactile maps",
+      "Co-authored two papers: an audio-haptic map (CHI 2027), and a braille / place-semantic annotation tool for tactile maps",
       "Lead the ten-student Touching Space × SCAI team turning the research prototype into a product",
     ],
     tags: ["Accessibility", "HCI", "Haptics"],

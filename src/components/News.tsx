@@ -1,5 +1,6 @@
 // Major milestones only. `highlight` items get the accent dot and bold text.
 const news: { date: string; text: string; highlight?: boolean }[] = [
+  { date: "dec 2026", text: "touchingspace, our audio-haptic map for blind and low-vision readers, accepted at chi 2027", highlight: true },
   { date: "dec 2026", text: "spotlight talk at the neurips 2026 continual world models workshop", highlight: true },
   { date: "2026", text: "tactile-map annotation tool accepted at acm assets 2026" },
   { date: "sept 2026", text: "touchingspace, an audio-haptic map for blind and low-vision readers, on arxiv" },

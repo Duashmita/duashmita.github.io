@@ -30,7 +30,7 @@ const research: Entry[] = [
     org: "ai explainability and accountability (aiea) lab, uc santa cruz",
     dates: "april 2025 – present",
     bullets: [
-      "co-authored two arxiv papers on audio-haptic and tactile maps for blind and low-vision readers",
+      "co-authored two papers on audio-haptic and tactile maps for blind and low-vision readers, including a chi 2027 full paper",
       "lead the ten-student touching space × scai team turning the research prototype into a product",
       <>
         neurosymbolic kv-cache memory for long-context episodic recall in video multimodal llms; a
@@ -92,10 +92,10 @@ const publications = [
   },
   {
     title:
-      "“i didn't know how to read a map, but now i can”: touchingspace, an audio-haptic map for blind and low-vision readers",
+      "“i didn't know it was this close”: touchingspace, an audio-haptic map for blind and low-vision readers",
     meta: (
       <>
-        l. liu, y. wang, j. qu, <b>a. dua</b>, d. t. lee, l. h. gilpin · arxiv:2609.36404, sept 2026
+        l. liu, y. wang, j. qu, <b>a. dua</b>, d. t. lee, l. h. gilpin · <b>acm chi 2027</b>, pittsburgh (to appear) · arxiv:2609.36404
       </>
     ),
   },

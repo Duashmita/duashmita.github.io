@@ -17,7 +17,8 @@ const Hero = () => {
         {/* pt clears the fixed navbar */}
         <div className="max-w-2xl pt-4 md:pt-6 pl-4 md:pl-8">
           <h1 className="font-display text-4xl md:text-6xl font-bold text-primary-foreground mb-4 leading-tight">
-            hey! ashmita here :)
+            hey! ashmita here{" "}
+            <span className="text-[0.6em] align-middle" style={{ color: "#FFD43B" }}>:)</span>
           </h1>
 
           <div className="space-y-4 mb-6">

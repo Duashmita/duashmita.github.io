@@ -17,19 +17,19 @@ const Hero = () => {
         {/* pt clears the fixed navbar */}
         <div className="max-w-2xl pt-4 md:pt-6 pl-4 md:pl-8">
           <h1 className="font-display text-4xl md:text-6xl font-bold text-primary-foreground mb-4 leading-tight">
-            hi! I am ashmita
+            hey! ashmita here :)
           </h1>
 
           <div className="space-y-4 mb-6">
             <p className="text-base md:text-lg text-primary-foreground/85 leading-relaxed">
-              cs student at uc santa cruz researching how world models{" "}
-              <span style={{ color: "hsl(var(--accent))" }}>remember</span>, and building
-              game worlds that feel alive.
+              ce student at uc santa cruz researching how world models{" "}
+              <span style={{ color: "hsl(var(--accent))" }}>remember</span>, so robots
+              can find their way through the real world.
             </p>
             <p className="text-xs md:text-sm text-primary-foreground/55 font-mono tracking-wide">
               <span style={{ color: "hsl(var(--accent))" }}>world models</span> ·{" "}
               <span style={{ color: "hsl(var(--accent))" }}>memory</span> ·{" "}
-              <span style={{ color: "hsl(var(--accent))" }}>cognition</span>
+              <span style={{ color: "hsl(var(--accent))" }}>robotics</span>
             </p>
           </div>
 

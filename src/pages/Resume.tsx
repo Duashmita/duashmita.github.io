@@ -50,12 +50,6 @@ const research: Entry[] = [
 
 const other: Entry[] = [
   {
-    title: "llm integration specialist",
-    org: "kaido: trainer",
-    dates: "april 2026 – present",
-    bullets: ["llm-powered companion ai for an educational electronics rpg on a portable handheld device"],
-  },
-  {
     title: "website designer",
     org: "undergraduate admissions office, ucsc",
     dates: "dec 2024 – present",

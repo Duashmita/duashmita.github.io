@@ -1,4 +1,4 @@
-import { Github, Linkedin, Mail, Twitter } from "lucide-react";
+import { Github, GraduationCap, Linkedin, Mail, Twitter } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { HeroRun } from "./PixelDino";
 
@@ -7,7 +7,7 @@ import { HeroRun } from "./PixelDino";
 // HeroRun draws the ground line; the duck on it (ScrollRunner) leaps down to the bottom bar as you scroll.
 // MazeGame.tsx is no longer imported here but is left in the repo.
 const Hero = () => {
-  // Shared look for the four social icon buttons.
+  // Shared look for the social icon buttons.
   const iconBtn =
     "bg-primary-foreground/10 border-primary-foreground/30 hover:bg-primary-foreground/20 text-primary-foreground h-12 w-12 hover:scale-110 transition-transform";
 
@@ -52,6 +52,11 @@ const Hero = () => {
             <Button variant="outline" size="icon" asChild className={iconBtn}>
               <a href="https://x.com/duashmita" target="_blank" rel="noopener noreferrer" aria-label="X">
                 <Twitter className="h-6 w-6" />
+              </a>
+            </Button>
+            <Button variant="outline" size="icon" asChild className={iconBtn}>
+              <a href="https://scholar.google.com/citations?user=cEHs8-wAAAAJ&hl=en" target="_blank" rel="noopener noreferrer" aria-label="Google Scholar">
+                <GraduationCap className="h-6 w-6" />
               </a>
             </Button>
           </div>
